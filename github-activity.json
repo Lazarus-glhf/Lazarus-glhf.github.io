@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "Lazarus-glhf/orca-api-balance",
+    "date": "2026-11-30T08:31:11Z",
+    "kind": "发布",
+    "subject": "orca-api-balance",
+    "text": "Orca API Balance v1.4.1",
+    "url": "https://github.com/Lazarus-glhf/orca-api-balance/releases/tag/v1.4.1"
+  },
+  {
+    "repo": "HK560/ControllerMeta",
+    "date": "2026-11-27T11:58:08Z",
+    "kind": "收藏",
+    "subject": "ControllerMeta",
+    "text": "High-Precision Gamepad Analyzer — Real-Time Visualization, 8000Hz Report Rate Detection",
+    "url": "https://github.com/HK560/ControllerMeta"
+  },
+  {
+    "repo": "threeaus/chinaciv",
+    "date": "2026-11-27T02:28:30Z",
+    "kind": "收藏",
+    "subject": "chinaciv",
+    "text": "文明中国：用真实公开数据把中国画成《文明》风格的策略地图（fork 自 Karpathy 的 usaciv）",
+    "url": "https://github.com/threeaus/chinaciv"
+  }
+]
