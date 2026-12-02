@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="1080" height="500" role="img" aria-labelledby="t d">
+  <title id="t">Finding the first value ≥ 8 with lower_bound</title>
+  <desc id="d">In [5, 7, 7, 8, 8, 10], orange marks each midpoint. Index 3 holds an 8, so the search continues to its left. Indices 1 and 2 both hold 7, moving the left bound first to 2 and then to 3. The bounds meet at index 3, the first position with a value at least 8.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1C1F26"/>
+      <stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="9" height="9" fill="#181B21"/>
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#2B3039" stroke-width="2.5"/>
+    </pattern>
+  </defs>
+
+  <!-- background -->
+  <rect width="1080" height="500" fill="url(#bg)"/>
+
+  <!-- heading -->
+  <text x="40" y="62" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#F3E7CB">Find the first value ≥ 8</text>
+  <text x="1040" y="61" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="24" fill="#8C8577">lower_bound(8)</text>
+
+  <!-- column header: band width n, index i -->
+  <text x="62" y="104" text-anchor="middle" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="16" fill="#6F6A60">r − l</text>
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="18" text-anchor="middle" fill="#6F6A60">
+    <text x="154" y="104">0</text>
+    <text x="242" y="104">1</text>
+    <text x="330" y="104">2</text>
+    <text x="418" y="104" fill="#FF6B4A" font-weight="700">3</text>
+    <text x="506" y="104">4</text>
+    <text x="594" y="104">5</text>
+  </g>
+
+  <!-- funnels: kept half tracked between rows -->
+  <g fill="#F3E7CB" fill-opacity="0.09" stroke="#F3E7CB" stroke-opacity="0.45" stroke-width="1.5" stroke-linejoin="round">
+    <polygon points="114,186 634,186 370,230 114,230"/>
+    <polygon points="114,298 370,298 370,342 290,342"/>
+    <polygon points="290,410 370,410 374,442"/>
+  </g>
+
+  <!-- ROW 1 : [0,6) mid=3 -->
+  <rect x="114" y="118" width="520" height="68" rx="6" fill="#F3E7CB"/>
+  <g stroke="#16181D" stroke-width="4">
+    <line x1="198" y1="118" x2="198" y2="186"/>
+    <line x1="286" y1="118" x2="286" y2="186"/>
+    <line x1="374" y1="118" x2="374" y2="186"/>
+    <line x1="462" y1="118" x2="462" y2="186"/>
+    <line x1="550" y1="118" x2="550" y2="186"/>
+  </g>
+  <rect x="376" y="118" width="84" height="68" fill="#FF6B4A"/>
+  <g font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" text-anchor="middle" fill="#1A1714">
+    <text x="154" y="165">5</text>
+    <text x="242" y="165">7</text>
+    <text x="330" y="165">7</text>
+    <text x="418" y="165">8</text>
+    <text x="506" y="165">8</text>
+    <text x="594" y="165">10</text>
+  </g>
+
+  <!-- ROW 2 : [0,3) mid=1 -->
+  <g fill="url(#hatch)" stroke="#2F343D" stroke-width="1.5">
+    <rect x="378" y="230" width="80" height="68" rx="6"/>
+    <rect x="466" y="230" width="80" height="68" rx="6"/>
+    <rect x="554" y="230" width="80" height="68" rx="6"/>
+  </g>
+  <rect x="114" y="230" width="256" height="68" rx="6" fill="#F3E7CB"/>
+  <g stroke="#16181D" stroke-width="4">
+    <line x1="198" y1="230" x2="198" y2="298"/>
+    <line x1="286" y1="230" x2="286" y2="298"/>
+  </g>
+  <rect x="200" y="230" width="84" height="68" fill="#FF6B4A"/>
+  <g font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" text-anchor="middle">
+    <text x="154" y="277" fill="#1A1714">5</text>
+    <text x="242" y="277" fill="#1A1714">7</text>
+    <text x="330" y="277" fill="#1A1714">7</text>
+    <text x="418" y="277" fill="#4A4F59">8</text>
+    <text x="506" y="277" fill="#4A4F59">8</text>
+    <text x="594" y="277" fill="#4A4F59">10</text>
+  </g>
+
+  <!-- ROW 3 : [2,3) mid=2 -->
+  <g fill="url(#hatch)" stroke="#2F343D" stroke-width="1.5">
+    <rect x="114" y="342" width="80" height="68" rx="6"/>
+    <rect x="202" y="342" width="80" height="68" rx="6"/>
+    <rect x="378" y="342" width="80" height="68" rx="6"/>
+    <rect x="466" y="342" width="80" height="68" rx="6"/>
+    <rect x="554" y="342" width="80" height="68" rx="6"/>
+  </g>
+  <rect x="290" y="342" width="80" height="68" rx="6" fill="#FF6B4A"/>
+  <rect x="287" y="339" width="86" height="74" rx="8" fill="none" stroke="#F3E7CB" stroke-width="2.5"/>
+  <g font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" text-anchor="middle" fill="#4A4F59">
+    <text x="154" y="389">5</text>
+    <text x="242" y="389">7</text>
+    <text x="330" y="389" fill="#1A1714">7</text>
+    <text x="418" y="389">8</text>
+    <text x="506" y="389">8</text>
+    <text x="594" y="389">10</text>
+  </g>
+
+  <!-- terminal boundary: ruler with mark before index 3 -->
+  <line x1="110" y1="462" x2="638" y2="462" stroke="#5A5E66" stroke-opacity="0.6" stroke-width="1.5"/>
+  <g stroke="#5A5E66" stroke-opacity="0.6" stroke-width="1.5">
+    <line x1="110" y1="456" x2="110" y2="468"/>
+    <line x1="198" y1="456" x2="198" y2="468"/>
+    <line x1="286" y1="456" x2="286" y2="468"/>
+    <line x1="462" y1="456" x2="462" y2="468"/>
+    <line x1="550" y1="456" x2="550" y2="468"/>
+    <line x1="638" y1="456" x2="638" y2="468"/>
+  </g>
+  <rect x="371.5" y="442" width="5" height="40" rx="1.5" fill="#FF6B4A"/>
+
+  <!-- gutter: band widths 6 → 3 → 1 → 0 -->
+  <g font-family="Georgia,'Times New Roman',serif" font-weight="700" text-anchor="middle">
+    <text x="62" y="165" font-size="34" fill="#F3E7CB">6</text>
+    <text x="62" y="277" font-size="34" fill="#F3E7CB" fill-opacity="0.85">3</text>
+    <text x="62" y="389" font-size="34" fill="#F3E7CB" fill-opacity="0.7">1</text>
+    <text x="62" y="472" font-size="28" fill="#FF6B4A">0</text>
+  </g>
+  <g fill="none" stroke="#6F6A60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="55,203 62,210 69,203"/>
+    <polyline points="55,315 62,322 69,315"/>
+    <polyline points="55,423 62,430 69,423"/>
+  </g>
+
+  <!-- leaders -->
+  <g stroke="#F3E7CB" stroke-opacity="0.18" stroke-width="1.5">
+    <line x1="652" y1="152" x2="676" y2="152"/>
+    <line x1="652" y1="264" x2="676" y2="264"/>
+    <line x1="652" y1="376" x2="676" y2="376"/>
+    <line x1="652" y1="462" x2="676" y2="462"/>
+  </g>
+
+  <!-- right labels: comparison | update -->
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="26" fill="#D9CFB8">
+    <text x="690" y="161"><tspan fill="#FF6B4A">mid=3</tspan>: 8 ≥ 8</text>
+    <text x="690" y="273"><tspan fill="#FF6B4A">mid=1</tspan>: 7 &lt; 8</text>
+    <text x="690" y="385"><tspan fill="#FF6B4A">mid=2</tspan>: 7 &lt; 8</text>
+  </g>
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="28" font-weight="700" fill="#F3E7CB">
+    <text x="915" y="162">r ← 3</text>
+    <text x="915" y="274">l ← 2</text>
+    <text x="915" y="386">l ← 3</text>
+  </g>
+  <text x="690" y="192" font-family="system-ui,sans-serif" font-size="22" fill="#BCB7A9">Search left for an earlier 8.</text>
+
+  <!-- final -->
+  <text x="690" y="472" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="28" font-weight="700" fill="#FF6B4A">l = r = 3</text>
+  <text x="915" y="471" font-family="system-ui,sans-serif" font-size="22" fill="#D9CFB8">return 3;</text>
+</svg>

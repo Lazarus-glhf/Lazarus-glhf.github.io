@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>LeetCode on Lazarus&#39;s Blog</title>
+        <link>https://lazarus-glhf.github.io/tags/leetcode/</link>
+        <description>Recent content in LeetCode on Lazarus&#39;s Blog</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <copyright>Lazarus</copyright>
+        <lastBuildDate>Wed, 02 Dec 2026 16:33:29 +0800</lastBuildDate><atom:link href="https://lazarus-glhf.github.io/tags/leetcode/index.xml" rel="self" type="application/rss+xml" /><item>
+        <title>二分查找：基于循环不变量的推导与实现</title>
+        <link>https://lazarus-glhf.github.io/p/binary-search-loop-invariants/</link>
+        <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+        
+        <guid>https://lazarus-glhf.github.io/p/binary-search-loop-invariants/</guid>
+        <description>&lt;img src="https://lazarus-glhf.github.io/p/binary-search-loop-invariants/cover.svg" alt="Featured image of post 二分查找：基于循环不变量的推导与实现" /&gt;&lt;blockquote&gt;
+&lt;p&gt;本文以 LeetCode &lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/binary-search/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;704. 二分查找&lt;/a&gt;、&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;34. 在排序数组中查找元素的第一个和最后一个位置&lt;/a&gt; 为例。文中关于程序输出与错误行为的结论，均已在 GCC 13.2（编译选项 &lt;code&gt;-std=c++17 -D_GLIBCXX_DEBUG -ftrapv&lt;/code&gt;）下编译运行验证。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&#34;0-概述&#34;&gt;0. 概述
+&lt;/h2&gt;&lt;p&gt;二分查找的本质并非&amp;quot;查找等于 target 的元素&amp;quot;，而是：&lt;strong&gt;当某一判定条件将序列划分为&amp;quot;前段均不满足、后段均满足&amp;quot;两部分时，确定二者的分界位置&lt;/strong&gt;。每次比较可排除一半的候选区间，因此时间复杂度为 O(log n)。&lt;/p&gt;
+&lt;p&gt;二分查找实现的正确性取决于三个要素的一致性：&lt;strong&gt;区间的开闭形式、循环条件、边界的收缩方式&lt;/strong&gt;。这三者均由同一个循环不变量所决定。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;1-问题的转化&#34;&gt;1. 问题的转化
+&lt;/h2&gt;&lt;h3 id=&#34;11-从线性扫描到二分&#34;&gt;1.1 从线性扫描到二分
+&lt;/h3&gt;&lt;p&gt;朴素解法为线性扫描，时间复杂度 O(n)。&lt;/p&gt;
+&lt;p&gt;二分查找之所以能够每次排除一半区间，依据在于数组的有序性。考虑如下语句：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-cpp&#34; data-lang=&#34;cpp&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;k&#34;&gt;if&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;[&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;]&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;l&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;+&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;由于数组升序排列，若 &lt;code&gt;nums[mid] &amp;lt; target&lt;/code&gt;，则 &lt;code&gt;mid&lt;/code&gt; 及其左侧的全部元素均小于 &lt;code&gt;target&lt;/code&gt;，可以整体排除。&lt;/p&gt;
+&lt;h3 id=&#34;12-单调判定&#34;&gt;1.2 单调判定
+&lt;/h3&gt;&lt;p&gt;为每个下标定义判定条件：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;P(i) = (nums[i] &amp;gt;= target)
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;以 &lt;code&gt;nums = [5,7,7,8,8,10]&lt;/code&gt;、&lt;code&gt;target = 8&lt;/code&gt; 为例：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;i     :  0  1  2  3  4  5
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;nums  :  5  7  7  8  8  10
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;P(i)  :  F  F  F  T  T  T
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;                  ↑
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;            首个 T，下标为 3
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;由于数组有序，判定结果必然呈现&amp;quot;前段全为 F、后段全为 T&amp;quot;的形式，即判定条件具有&lt;strong&gt;单调性&lt;/strong&gt;。由此，各类二分查找问题可统一表述为：&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;求首个满足判定条件（T）的位置。&lt;/strong&gt;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/binary-search/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;704 题&lt;/a&gt;（查找元素）：检查首个 T 处的元素是否等于 &lt;code&gt;target&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;34 题&lt;/a&gt;（区间左端点）：即首个 T 的位置；&lt;/li&gt;
+&lt;li&gt;&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/search-insert-position/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;35 题&lt;/a&gt;（插入位置）：同样为首个 T 的位置。例如 &lt;code&gt;target = 6&lt;/code&gt; 时判定序列为 &lt;code&gt;F T T T T T&lt;/code&gt;，首个 T 位于下标 1，而 &lt;code&gt;nums[1] = 7 ≠ 6&lt;/code&gt;，故 6 不存在于数组中；同时下标 1 恰为其插入位置。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;因此，二分查找的根本前提并非数组整体有序，而是&lt;strong&gt;判定条件的单调性&lt;/strong&gt;。这也解释了为何旋转排序数组等整体无序的问题仍可采用二分查找。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;要点&lt;/strong&gt;：二分查找所求的是判定结果由 F 转为 T 的分界位置，而非某个特定值。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;13-无解时的返回值n-与-stl-的-end&#34;&gt;1.3 无解时的返回值：&lt;code&gt;n&lt;/code&gt; 与 STL 的 &lt;code&gt;end()&lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;当 &lt;code&gt;target = 100&lt;/code&gt; 时，判定序列全部为 F，不存在&amp;quot;首个 T&amp;quot;。此时合理的返回值为 &lt;strong&gt;&lt;code&gt;n&lt;/code&gt;&lt;/strong&gt; 而非 &lt;code&gt;-1&lt;/code&gt;：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;下标:      0   1   2   3   4   5  │  6
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;nums:      5   7   7   8   8  10  │ (无元素)
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;           ↑                      ↑
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        begin()                 end()
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;ul&gt;
+&lt;li&gt;STL 中 &lt;code&gt;end()&lt;/code&gt; 指向&lt;strong&gt;末元素的下一位置&lt;/strong&gt;，满足 &lt;code&gt;end() - begin() == size()&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;std::find&lt;/code&gt;、&lt;code&gt;std::lower_bound&lt;/code&gt; 在未找到目标时均返回 &lt;code&gt;end()&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;返回 &lt;code&gt;n&lt;/code&gt; 能够保持语义的一致性：返回值始终表示&amp;quot;自此位置起全部为 T&amp;quot;。全部为 F 时，T 段起始于 &lt;code&gt;n&lt;/code&gt;、长度为 0；该值同时也是正确的插入位置。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;2-左闭右开实现lower_bound&#34;&gt;2. 左闭右开实现（lower_bound）
+&lt;/h2&gt;&lt;h3 id=&#34;21-循环不变量&#34;&gt;2.1 循环不变量
+&lt;/h3&gt;&lt;p&gt;&lt;strong&gt;循环不变量&lt;/strong&gt;是指在每轮循环开始时均成立的命题。需要注意，它并非&amp;quot;值不变的变量&amp;quot;：&lt;code&gt;l&lt;/code&gt; 与 &lt;code&gt;r&lt;/code&gt; 在循环中持续变化，保持不变的是该命题本身。&lt;/p&gt;
+&lt;p&gt;本实现的循环不变量为：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;[0, l)   全部为 F   （已确认 &amp;lt; target）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;[r, n)   全部为 T   （已确认 &amp;gt;= target）
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;[l, r)   尚未确认
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt; 0           l             r           n
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt; [ F F F F F )[  尚未确认  )[ T T T T T )
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;22-实现&#34;&gt;2.2 实现
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-cpp&#34; data-lang=&#34;cpp&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;nf&#34;&gt;lowerBound&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;vector&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;gt;&amp;amp;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;l&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;0&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;r&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;size&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;();&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;while&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;l&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;r&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt; 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;l&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;+&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;r&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;-&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;l&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;/&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;2&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;k&#34;&gt;if&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;[&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;]&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;            &lt;span class=&#34;n&#34;&gt;l&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;+&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;k&#34;&gt;else&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;            &lt;span class=&#34;n&#34;&gt;r&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;return&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;l&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;23-由不变量推导各语句&#34;&gt;2.3 由不变量推导各语句
+&lt;/h3&gt;&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;语句&lt;/th&gt;
+					&lt;th&gt;依据&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;l = 0, r = nums.size()&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;初始时尚无任何元素被确认，&lt;code&gt;[0,0)&lt;/code&gt; 与 &lt;code&gt;[n,n)&lt;/code&gt; 均为空区间，不变量成立。&lt;code&gt;r = n&lt;/code&gt; 表示&amp;quot;已确认的 T 段为空&amp;quot;，同时对应答案可能为 &lt;code&gt;n&lt;/code&gt; 的情形&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;while (l &amp;lt; r)&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;[l, r)&lt;/code&gt; 非空时仍有未确认元素；&lt;code&gt;l == r&lt;/code&gt; 时区间为空，循环终止&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;nums[mid] &amp;lt; target&lt;/code&gt; 时 &lt;code&gt;l = mid + 1&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;mid&lt;/code&gt; 为 F，由有序性可知 &lt;code&gt;[0, mid]&lt;/code&gt; 全部为 F，即 &lt;code&gt;[0, mid+1)&lt;/code&gt; 全部为 F&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;否则 &lt;code&gt;r = mid&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;mid&lt;/code&gt; 为 T，由有序性可知 &lt;code&gt;[mid, n)&lt;/code&gt; 全部为 T。由于 &lt;code&gt;mid&lt;/code&gt; 本身可能即为首个 T，不能将其排除&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;return l&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;循环结束时 &lt;code&gt;l == r&lt;/code&gt;，不变量化为&amp;quot;&lt;code&gt;[0,l)&lt;/code&gt; 全部为 F，&lt;code&gt;[l,n)&lt;/code&gt; 全部为 T&amp;quot;，故 &lt;code&gt;l&lt;/code&gt; 即为首个 T 的位置（全部为 F 时为 &lt;code&gt;n&lt;/code&gt;）&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;24-采用左闭右开区间的理由&#34;&gt;2.4 采用左闭右开区间的理由
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;答案的取值范围为 &lt;code&gt;[0, n]&lt;/code&gt;，共 n+1 种可能（包括不存在的情形）。半开区间 &lt;code&gt;[x, x)&lt;/code&gt; 可以自然地表示空区间，&lt;code&gt;r = n&lt;/code&gt; 无需特殊处理；&lt;/li&gt;
+&lt;li&gt;区间长度即为 &lt;code&gt;r - l&lt;/code&gt;，&amp;ldquo;无未确认元素&amp;quot;等价于 &lt;code&gt;l == r&lt;/code&gt;，无需额外的 ±1 修正；&lt;/li&gt;
+&lt;li&gt;与 STL 的 &lt;code&gt;begin()/end()&lt;/code&gt; 约定一致，可直接与 &lt;code&gt;std::lower_bound&lt;/code&gt; 对照。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;25-终止性证明&#34;&gt;2.5 终止性证明
+&lt;/h3&gt;&lt;p&gt;终止性的关键在于 &lt;strong&gt;&lt;code&gt;mid&lt;/code&gt; 严格位于 &lt;code&gt;[l, r)&lt;/code&gt; 之内&lt;/strong&gt;：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;由于 &lt;code&gt;(r - l) / 2 &amp;gt;= 0&lt;/code&gt;，故 &lt;code&gt;mid &amp;gt;= l&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;当 &lt;code&gt;r - l &amp;gt;= 1&lt;/code&gt; 时，&lt;code&gt;(r - l) / 2 &amp;lt; r - l&lt;/code&gt;，故 &lt;code&gt;mid &amp;lt; r&lt;/code&gt;。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;因此，执行 &lt;code&gt;l = mid + 1&lt;/code&gt; 时 &lt;code&gt;l&lt;/code&gt; &lt;strong&gt;严格增大&lt;/strong&gt;，执行 &lt;code&gt;r = mid&lt;/code&gt; 时 &lt;code&gt;r&lt;/code&gt; &lt;strong&gt;严格减小&lt;/strong&gt;，区间 &lt;code&gt;[l, r)&lt;/code&gt; 每轮至少缩短 1，循环必然终止。&lt;/p&gt;
+&lt;p&gt;需要注意，&lt;code&gt;mid&lt;/code&gt; &lt;strong&gt;可能等于 &lt;code&gt;l&lt;/code&gt;&lt;/strong&gt;（当 &lt;code&gt;r - l == 1&lt;/code&gt; 时），这并不影响终止性，因为 &lt;code&gt;l = mid + 1&lt;/code&gt; 仍会使 &lt;code&gt;l&lt;/code&gt; 前进；但若 &lt;code&gt;mid&lt;/code&gt; 可能等于 &lt;code&gt;r&lt;/code&gt;，则 &lt;code&gt;r = mid&lt;/code&gt; 将不改变区间，从而导致死循环。&lt;/p&gt;
+&lt;h3 id=&#34;26-反例将-r--mid-改为-r--mid---1&#34;&gt;2.6 反例：将 &lt;code&gt;r = mid&lt;/code&gt; 改为 &lt;code&gt;r = mid - 1&lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;一种常见的误解是&amp;rdquo;&lt;code&gt;mid&lt;/code&gt; 已被检查，因此可以排除&amp;quot;。然而检查得出的结论是&amp;quot;&lt;code&gt;mid&lt;/code&gt; 为 T&amp;quot;，而 &lt;code&gt;mid&lt;/code&gt; 可能正是首个 T。&lt;code&gt;r = mid - 1&lt;/code&gt; 意味着断言 &lt;code&gt;[mid-1, n)&lt;/code&gt; 全部为 T，这破坏了循环不变量。&lt;/p&gt;
+&lt;p&gt;以 &lt;code&gt;[5,7,7,8,8,10]&lt;/code&gt;、&lt;code&gt;target = 8&lt;/code&gt; 为例的实测结果：&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;轮次&lt;/th&gt;
+					&lt;th&gt;l&lt;/th&gt;
+					&lt;th&gt;r&lt;/th&gt;
+					&lt;th&gt;mid&lt;/th&gt;
+					&lt;th&gt;nums[mid]&lt;/th&gt;
+					&lt;th&gt;操作&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;0&lt;/td&gt;
+					&lt;td&gt;6&lt;/td&gt;
+					&lt;td&gt;3&lt;/td&gt;
+					&lt;td&gt;8 (T)&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;r = 2&lt;/code&gt;，首个 T 被排除&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;2&lt;/td&gt;
+					&lt;td&gt;0&lt;/td&gt;
+					&lt;td&gt;2&lt;/td&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;7 (F)&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;l = 2&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;结束&lt;/td&gt;
+					&lt;td&gt;2&lt;/td&gt;
+					&lt;td&gt;2&lt;/td&gt;
+					&lt;td&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;/td&gt;
+					&lt;td&gt;返回 &lt;strong&gt;2&lt;/strong&gt;（正确结果为 3）&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;3-闭区间实现704-题写法&#34;&gt;3. 闭区间实现（704 题写法）
+&lt;/h2&gt;&lt;h3 id=&#34;31-实现&#34;&gt;3.1 实现
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;11
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;12
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;13
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;14
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;15
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;16
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;17
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;18
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;19
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;20
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;21
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-cpp&#34; data-lang=&#34;cpp&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;nf&#34;&gt;search&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;vector&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;gt;&amp;amp;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;left&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;0&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;right&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;size&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;()&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;-&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;while&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;left&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;&amp;lt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;right&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;left&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;+&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;right&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;-&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;left&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;/&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;2&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;k&#34;&gt;if&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;[&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;]&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;==&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt; 
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;            &lt;span class=&#34;k&#34;&gt;return&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;k&#34;&gt;if&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;[&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;]&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;            &lt;span class=&#34;n&#34;&gt;left&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;+&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;k&#34;&gt;else&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;            &lt;span class=&#34;n&#34;&gt;right&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;mid&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;-&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;return&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;-&lt;/span&gt;&lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;32-循环不变量&#34;&gt;3.2 循环不变量
+&lt;/h3&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;[0, left)         全部 &amp;lt; target
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;(right, n-1]      全部 &amp;gt; target
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;[left, right]     尚未确认（闭区间）
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;33-两种实现的对比&#34;&gt;3.3 两种实现的对比
+&lt;/h3&gt;&lt;p&gt;两种实现的本质区别在于 &lt;strong&gt;&lt;code&gt;r&lt;/code&gt; 的语义&lt;/strong&gt;：&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;实现&lt;/th&gt;
+					&lt;th&gt;&lt;code&gt;r&lt;/code&gt; 的语义&lt;/th&gt;
+					&lt;th&gt;初值&lt;/th&gt;
+					&lt;th&gt;循环条件&lt;/th&gt;
+					&lt;th&gt;右边界收缩&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;左闭右开&lt;/td&gt;
+					&lt;td&gt;首个&lt;strong&gt;已确认&lt;/strong&gt;为 T 的位置&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;n&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;l &amp;lt; r&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;r = mid&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;闭区间&lt;/td&gt;
+					&lt;td&gt;最后一个&lt;strong&gt;尚未确认&lt;/strong&gt;的位置&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;n - 1&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;l &amp;lt;= r&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;r = mid - 1&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;code&gt;r&lt;/code&gt; 的语义一经确定，其余三项随之确定。&lt;strong&gt;若需改变区间形式，四项必须同时修改，不可仅修改其中一项。&lt;/strong&gt;&lt;/p&gt;
+&lt;h3 id=&#34;34-推论均已实测&#34;&gt;3.4 推论（均已实测）
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;闭区间搭配 &lt;code&gt;while (left &amp;lt; right)&lt;/code&gt;&lt;/strong&gt;：当 &lt;code&gt;left == right&lt;/code&gt; 时区间内仍有一个元素未经检查，循环即已退出。对于 &lt;code&gt;[-1,0,3,5,9,12]&lt;/code&gt;，&lt;code&gt;target = 9&lt;/code&gt; 返回 4（正确），&lt;code&gt;target = 12&lt;/code&gt; 返回 &lt;strong&gt;-1（错误）&lt;/strong&gt;。值得注意的是，该错误实现能够通过题目给出的两个示例，因而更具隐蔽性。&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;if (nums.size() == 1)&lt;/code&gt; 的特判是冗余的&lt;/strong&gt;：去除该特判后，对 &lt;code&gt;[5]&lt;/code&gt; 分别以 5、3、7 为目标值，返回结果依次为 0、-1、-1，均正确。通用循环本身即可正确处理单元素情形。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;4-常见错误&#34;&gt;4. 常见错误
+&lt;/h2&gt;&lt;p&gt;下表列出的错误均能通过编译，且通常能够通过题目示例，但在特定输入下会产生错误结果：&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;错误写法&lt;/th&gt;
+					&lt;th&gt;后果&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;左闭右开搭配 &lt;code&gt;r = mid - 1&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;可能排除首个 T；在 34 题中，目标值存在时仍返回 &lt;code&gt;[-1,-1]&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;闭区间搭配 &lt;code&gt;while (l &amp;lt; r)&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;遗漏最后一个未确认元素，目标值位于最右端时结果错误&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;左闭右开搭配 &lt;code&gt;while (l &amp;lt;= r)&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;l == r&lt;/code&gt; 时 &lt;code&gt;mid == r&lt;/code&gt;，可能越界访问 &lt;code&gt;nums[n]&lt;/code&gt;，或因 &lt;code&gt;r = mid&lt;/code&gt; 不改变区间而陷入死循环&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;(l + r) / 2&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;可能发生整数溢出；区间含负数时不保证取左中点（详见 4.1 节）&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;仅判断 &lt;code&gt;nums[start] != target&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;start == n&lt;/code&gt; 时越界访问。必须先判断 &lt;code&gt;start == nums.size()&lt;/code&gt;，借助 &lt;code&gt;||&lt;/code&gt; 的短路求值进行保护&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;int&lt;/code&gt; 与 &lt;code&gt;nums.size()&lt;/code&gt; 比较&lt;/td&gt;
+					&lt;td&gt;触发 &lt;code&gt;-Wsign-compare&lt;/code&gt; 警告；若将 &lt;code&gt;-1&lt;/code&gt; 与 &lt;code&gt;size()&lt;/code&gt; 比较，&lt;code&gt;-1&lt;/code&gt; 会被转换为极大的无符号数&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;&lt;code&gt;target + 1&lt;/code&gt;&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;target == INT_MAX&lt;/code&gt; 时发生溢出（34 题约束 &lt;code&gt;target &amp;lt;= 1e9&lt;/code&gt;，不会触发）&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;判定条件在个别位置取值错误（如以数组元素为参照时，参照元素自身）&lt;/td&gt;
+					&lt;td&gt;判定序列不再单调；由于该位置很少被探测，错误仅在答案靠近边界时暴露（案例见 6.1 节）&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;混用&amp;quot;相等即返回&amp;quot;与&amp;quot;循环结束后检查&amp;quot;两种风格&lt;/td&gt;
+					&lt;td&gt;循环后的检查是冗余的，且常伴随 &lt;code&gt;nums[l - 1]&lt;/code&gt; 一类的越界访问（&lt;code&gt;l&lt;/code&gt; 可能为 0）&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h3 id=&#34;41-中点的计算l--r---l--2-与-l--r--2&#34;&gt;4.1 中点的计算：&lt;code&gt;l + (r - l) / 2&lt;/code&gt; 与 &lt;code&gt;(l + r) / 2&lt;/code&gt;
+&lt;/h3&gt;&lt;p&gt;C++ 的整数除法&lt;strong&gt;向零截断&lt;/strong&gt;（自 C++11 起由标准规定），对非负数而言等价于向下取整，例如 &lt;code&gt;5/2 == 2&lt;/code&gt;、&lt;code&gt;1/2 == 0&lt;/code&gt;。因此 &lt;code&gt;mid&lt;/code&gt; 取的是&lt;strong&gt;左中点&lt;/strong&gt;。&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;对比项&lt;/th&gt;
+					&lt;th&gt;&lt;code&gt;(l + r) / 2&lt;/code&gt;&lt;/th&gt;
+					&lt;th&gt;&lt;code&gt;l + (r - l) / 2&lt;/code&gt;&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;溢出&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;l + r&lt;/code&gt; 可能超过 &lt;code&gt;INT_MAX&lt;/code&gt;。实测 &lt;code&gt;l = 1.5e9, r = 2e9&lt;/code&gt; 时，在 &lt;code&gt;-ftrapv&lt;/code&gt; 下程序异常终止；未开启该选项时属于未定义行为&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;r - l&lt;/code&gt; 不超过区间长度，不会溢出&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;负数区间&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;l=-3, r=0&lt;/code&gt; 时结果为 &lt;strong&gt;-1&lt;/strong&gt;（向零截断，不再是左中点）&lt;/td&gt;
+					&lt;td&gt;结果为 &lt;strong&gt;-2&lt;/strong&gt;，仍为左中点&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;对于下标上的二分（如 n ≤ 10⁵），&lt;code&gt;l + r&lt;/code&gt; 不会溢出；风险主要出现在&lt;strong&gt;值域&lt;/strong&gt;上的二分（例如区间 &lt;code&gt;[0, 2e9]&lt;/code&gt;）或区间包含负数的场景。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;要点&lt;/strong&gt;：统一采用 &lt;code&gt;l + (r - l) / 2&lt;/code&gt;，既可避免溢出，又能保证取左中点。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;42-边界测试清单&#34;&gt;4.2 边界测试清单
+&lt;/h3&gt;&lt;p&gt;二分查找的错误集中于边界，且往往能够通过题目示例。建议至少覆盖以下输入：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;单元素数组（目标存在、目标不存在）；&lt;/li&gt;
+&lt;li&gt;目标位于首位、末位；&lt;/li&gt;
+&lt;li&gt;目标小于全部元素、大于全部元素（检验越界访问与空区间的处理）；&lt;/li&gt;
+&lt;li&gt;答案为 &lt;code&gt;0&lt;/code&gt;（判定结果全部为 T）或 &lt;code&gt;n&lt;/code&gt;（判定结果全部为 F）；&lt;/li&gt;
+&lt;li&gt;题目特有的退化情形，例如旋转数组未发生旋转、最小值位于末尾。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;此外，可编写暴力解，以随机生成的小规模数据与待测实现进行对拍（比较两者输出）。对于二分查找这类边界敏感的算法，这是发现错误最有效的手段。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;5-统一模板&#34;&gt;5. 统一模板
+&lt;/h2&gt;&lt;p&gt;仅需掌握 &lt;code&gt;lowerBound&lt;/code&gt;（首个 &lt;code&gt;&amp;gt;= target&lt;/code&gt; 的位置），即可解决以下问题：&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;问题&lt;/th&gt;
+					&lt;th&gt;解法&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;704 查找元素&lt;/td&gt;
+					&lt;td&gt;令 &lt;code&gt;i = lowerBound(t)&lt;/code&gt;，检查 &lt;code&gt;i &amp;lt; n &amp;amp;&amp;amp; nums[i] == t&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;35 搜索插入位置&lt;/td&gt;
+					&lt;td&gt;直接返回 &lt;code&gt;lowerBound(t)&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;34 区间左端点&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;lowerBound(t)&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;34 区间右端点&lt;/td&gt;
+					&lt;td&gt;&lt;code&gt;lowerBound(t + 1) - 1&lt;/code&gt;，即最后一个 &lt;code&gt;&amp;lt; t+1&lt;/code&gt; 的位置，亦即最后一个 &lt;code&gt;&amp;lt;= t&lt;/code&gt; 的位置&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;34 题的完整实现：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt; 1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 6
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 7
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 8
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt; 9
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;10
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-cpp&#34; data-lang=&#34;cpp&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;n&#34;&gt;vector&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;gt;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;searchRange&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;vector&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;lt;&lt;/span&gt;&lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;&amp;gt;&amp;amp;&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;start&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;lowerBound&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;);&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;if&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;start&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;==&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;.&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;size&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;()&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;||&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;[&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;start&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;]&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;!=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;        &lt;span class=&#34;k&#34;&gt;return&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;&lt;span class=&#34;o&#34;&gt;-&lt;/span&gt;&lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;-&lt;/span&gt;&lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;};&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;kt&#34;&gt;int&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;end&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;=&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;lowerBound&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;(&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;nums&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;target&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;+&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;)&lt;/span&gt; &lt;span class=&#34;o&#34;&gt;-&lt;/span&gt; &lt;span class=&#34;mi&#34;&gt;1&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;    &lt;span class=&#34;k&#34;&gt;return&lt;/span&gt; &lt;span class=&#34;p&#34;&gt;{&lt;/span&gt;&lt;span class=&#34;n&#34;&gt;start&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;,&lt;/span&gt; &lt;span class=&#34;n&#34;&gt;end&lt;/span&gt;&lt;span class=&#34;p&#34;&gt;};&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;&lt;span class=&#34;p&#34;&gt;}&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;h3 id=&#34;51-与-stl-的对应关系&#34;&gt;5.1 与 STL 的对应关系
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;std::lower_bound(first, last, t)&lt;/code&gt;：返回首个 &lt;code&gt;&amp;gt;= t&lt;/code&gt; 的位置；&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;std::upper_bound(first, last, t)&lt;/code&gt;：返回首个 &lt;code&gt;&amp;gt; t&lt;/code&gt; 的位置。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;对 &lt;code&gt;[5,7,7,8,8,10]&lt;/code&gt; 的实测结果：&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;t&lt;/th&gt;
+					&lt;th&gt;lower_bound&lt;/th&gt;
+					&lt;th&gt;upper_bound&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;8&lt;/td&gt;
+					&lt;td&gt;3&lt;/td&gt;
+					&lt;td&gt;5&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;6&lt;/td&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;1&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;5&lt;/td&gt;
+					&lt;td&gt;0&lt;/td&gt;
+					&lt;td&gt;1&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;100&lt;/td&gt;
+					&lt;td&gt;6 (&lt;code&gt;end()&lt;/code&gt;)&lt;/td&gt;
+					&lt;td&gt;6 (&lt;code&gt;end()&lt;/code&gt;)&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;因此，34 题的右端点也可以表示为 &lt;code&gt;upper_bound(...) - begin() - 1&lt;/code&gt;。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;6-扩展&#34;&gt;6. 扩展
+&lt;/h2&gt;&lt;h3 id=&#34;61-搜索旋转排序数组33-题&#34;&gt;6.1 搜索旋转排序数组（&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/search-in-rotated-sorted-array/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;33 题&lt;/a&gt;）
+&lt;/h3&gt;&lt;p&gt;旋转后的数组由两段升序序列拼接而成，例如 &lt;code&gt;[4,5,6,7,0,1,2]&lt;/code&gt;。由于元素互不相同，左段的任一元素均大于右段的任一元素。以末元素 &lt;code&gt;nums[n-1]&lt;/code&gt; 为参照，定义判定条件：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;3
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;4
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;5
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;6
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;P(i) = (nums[i] &amp;lt;= nums[n-1])
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;nums:  4  5  6  7  0  1  2
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;P(i):  F  F  F  F  T  T  T
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;                   ↑
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;              首个 T 即旋转点 k（最小值所在位置）
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;数组整体无序，但该判定条件仍具有单调性，因此可直接套用第 5 节的模板。数组未旋转时判定结果全部为 T，&lt;code&gt;k = 0&lt;/code&gt;，无需特殊处理。&lt;/p&gt;
+&lt;p&gt;求解步骤：&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;在 &lt;code&gt;[0, n)&lt;/code&gt; 上求首个满足 &lt;code&gt;nums[i] &amp;lt;= nums[n-1]&lt;/code&gt; 的位置 &lt;code&gt;k&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;若 &lt;code&gt;target &amp;gt; nums[n-1]&lt;/code&gt;，目标只可能位于左段 &lt;code&gt;[0, k)&lt;/code&gt;，否则只可能位于右段 &lt;code&gt;[k, n)&lt;/code&gt;；&lt;/li&gt;
+&lt;li&gt;在选定区间 &lt;code&gt;[L, R)&lt;/code&gt; 上求首个 &lt;code&gt;&amp;gt;= target&lt;/code&gt; 的位置 &lt;code&gt;i&lt;/code&gt;，检查 &lt;code&gt;i &amp;lt; R &amp;amp;&amp;amp; nums[i] == target&lt;/code&gt;。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;两次二分，时间复杂度 O(log n)，空间复杂度 O(1)。&lt;/p&gt;
+&lt;h4 id=&#34;典型错误参照元素自身的判定结果&#34;&gt;典型错误：参照元素自身的判定结果
+&lt;/h4&gt;&lt;p&gt;若将条件写为&amp;quot;&lt;code&gt;nums[mid] &amp;gt;= nums[n-1]&lt;/code&gt; 时 &lt;code&gt;l = mid + 1&lt;/code&gt;&amp;quot;，则 T 的条件变为 &lt;code&gt;nums[i] &amp;lt; nums[n-1]&lt;/code&gt;，而参照元素自身被判定为 F：&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;div class=&#34;chroma&#34;&gt;
+&lt;table class=&#34;lntable&#34;&gt;&lt;tr&gt;&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code&gt;&lt;span class=&#34;lnt&#34;&gt;1
+&lt;/span&gt;&lt;span class=&#34;lnt&#34;&gt;2
+&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;
+&lt;td class=&#34;lntd&#34;&gt;
+&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;nums:  4  5  6  7  0  1  2
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;P(i):  F  F  F  F  T  T  F   ← 末尾出现 F，判定序列不再单调
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;/div&gt;&lt;p&gt;由于二分过程很少探测到下标 &lt;code&gt;n-1&lt;/code&gt;，该实现在多数输入下仍能得到正确结果，因此不易察觉。仅当最小值恰好位于末尾（如 &lt;code&gt;[2,3,4,0]&lt;/code&gt;）或 &lt;code&gt;n = 1&lt;/code&gt; 时，所有前驱位置均为 F，&lt;code&gt;l&lt;/code&gt; 最终到达 &lt;code&gt;n&lt;/code&gt;，旋转点被错误地求为 &lt;code&gt;n&lt;/code&gt; 而非 &lt;code&gt;n-1&lt;/code&gt;，进而导致后续查找出错。例如 &lt;code&gt;[1]&lt;/code&gt;、&lt;code&gt;target = 1&lt;/code&gt; 时返回 1（正确结果为 0）。&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;要点&lt;/strong&gt;：当判定条件以数组中的某个元素作为参照时，须单独检查参照元素自身的判定结果是否与其所在段一致。&lt;code&gt;&amp;gt;&lt;/code&gt; 与 &lt;code&gt;&amp;gt;=&lt;/code&gt; 的一字之差，直接决定判定条件是否单调。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;62-二分答案&#34;&gt;6.2 二分答案
+&lt;/h3&gt;&lt;p&gt;若在答案的取值范围上，判定函数 &lt;code&gt;check(x)&lt;/code&gt; 呈现&amp;quot;前段全为 F、后段全为 T&amp;quot;的单调性，则可在 &lt;code&gt;[lo, hi)&lt;/code&gt; 上应用相同的模板。典型例题为 &lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/koko-eating-bananas/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;875 题（爱吃香蕉的珂珂）&lt;/a&gt;。此类问题的值域通常较大，应使用 &lt;code&gt;l + (r - l) / 2&lt;/code&gt; 计算中点，必要时采用 &lt;code&gt;long long&lt;/code&gt; 类型。&lt;/p&gt;
+&lt;hr&gt;
+&lt;h2 id=&#34;7-总结&#34;&gt;7. 总结
+&lt;/h2&gt;&lt;ol&gt;
+&lt;li&gt;朴素的线性扫描时间复杂度为 O(n)；&lt;/li&gt;
+&lt;li&gt;有序性使判定条件将数组划分为&amp;quot;全 F | 全 T&amp;quot;两部分；&lt;/li&gt;
+&lt;li&gt;二分查找求解的是首个 T 的位置；&lt;/li&gt;
+&lt;li&gt;循环不变量&amp;quot;&lt;code&gt;[0,l)&lt;/code&gt; 全部为 F，&lt;code&gt;[r,n)&lt;/code&gt; 全部为 T&amp;quot;决定了初值、循环条件、收缩方式，并保证了算法的终止性；&lt;/li&gt;
+&lt;li&gt;时间复杂度 O(log n)，空间复杂度 O(1)。&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h3 id=&#34;71-表述示例34-题&#34;&gt;7.1 表述示例（34 题）
+&lt;/h3&gt;&lt;blockquote&gt;
+&lt;p&gt;由于数组有序，判定条件 &lt;code&gt;nums[i] &amp;gt;= target&lt;/code&gt; 将数组划分为前段全假、后段全真两部分。我采用左闭右开区间的二分查找求首个为真的位置，作为区间左端点。循环过程中保持 &lt;code&gt;[0,l)&lt;/code&gt; 均小于 target、&lt;code&gt;[r,n)&lt;/code&gt; 均大于等于 target 这一不变量；由于 &lt;code&gt;mid&lt;/code&gt; 严格位于 &lt;code&gt;[l,r)&lt;/code&gt; 内，区间每轮至少缩短 1，因此循环必然终止，终止时 &lt;code&gt;l&lt;/code&gt; 即为所求。区间右端点通过求 &lt;code&gt;target+1&lt;/code&gt; 的下界位置再减 1 得到。返回前先检查是否越界，再检查元素是否相等。时间复杂度 O(log n)，空间复杂度 O(1)。&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&#34;72-练习题&#34;&gt;7.2 练习题
+&lt;/h3&gt;&lt;ul&gt;
+&lt;li&gt;&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/search-insert-position/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;35. 搜索插入位置&lt;/a&gt;（模板的直接应用）&lt;/li&gt;
+&lt;li&gt;&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/search-in-rotated-sorted-array/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;33. 搜索旋转排序数组&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a class=&#34;link&#34; href=&#34;https://leetcode.cn/problems/koko-eating-bananas/&#34;  target=&#34;_blank&#34; rel=&#34;noopener&#34;
+    &gt;875. 爱吃香蕉的珂珂&lt;/a&gt;（二分答案）&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        </item>
+        
+    </channel>
+</rss>
