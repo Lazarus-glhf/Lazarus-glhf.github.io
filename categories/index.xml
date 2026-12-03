@@ -1,60 +1,46 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
     <channel>
         <title>Categories on Lazarus&#39;s Blog</title>
         <link>https://lazarus-glhf.github.io/categories/</link>
         <description>Recent content in Categories on Lazarus&#39;s Blog</description>
         <generator>Hugo -- gohugo.io</generator>
-        <language>en-us</language>
+        <language>zh-CN</language>
         <copyright>Lazarus</copyright>
-        <lastBuildDate>Wed, 02 Dec 2026 16:33:29 +0800</lastBuildDate><atom:link href="https://lazarus-glhf.github.io/categories/index.xml" rel="self" type="application/rss+xml" /><item>
-        <title>算法</title>
-        <link>https://lazarus-glhf.github.io/categories/%E7%AE%97%E6%B3%95/</link>
-        <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
-        
-        <guid>https://lazarus-glhf.github.io/categories/%E7%AE%97%E6%B3%95/</guid>
-        <description></description>
-        </item>
-        <item>
-        <title>Unreal Engine</title>
-        <link>https://lazarus-glhf.github.io/categories/unreal-engine/</link>
-        <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
-        
-        <guid>https://lazarus-glhf.github.io/categories/unreal-engine/</guid>
-        <description></description>
-        </item>
-        <item>
-        <title>工具配置</title>
-        <link>https://lazarus-glhf.github.io/categories/%E5%B7%A5%E5%85%B7%E9%85%8D%E7%BD%AE/</link>
-        <pubDate>Wed, 03 Jun 2026 00:00:00 +0000</pubDate>
-        
-        <guid>https://lazarus-glhf.github.io/categories/%E5%B7%A5%E5%85%B7%E9%85%8D%E7%BD%AE/</guid>
-        <description></description>
-        </item>
-        <item>
-        <title>C&#43;&#43;</title>
-        <link>https://lazarus-glhf.github.io/categories/c&#43;&#43;/</link>
-        <pubDate>Mon, 23 Dec 2024 00:00:00 +0000</pubDate>
-        
-        <guid>https://lazarus-glhf.github.io/categories/c&#43;&#43;/</guid>
-        <description></description>
-        </item>
-        <item>
-        <title>Linux</title>
-        <link>https://lazarus-glhf.github.io/categories/linux/</link>
-        <pubDate>Sat, 22 Jul 2023 00:00:00 +0000</pubDate>
-        
-        <guid>https://lazarus-glhf.github.io/categories/linux/</guid>
-        <description></description>
-        </item>
-        <item>
-        <title>Minecraft</title>
-        <link>https://lazarus-glhf.github.io/categories/minecraft/</link>
-        <pubDate>Sat, 22 Jul 2023 00:00:00 +0000</pubDate>
-        
-        <guid>https://lazarus-glhf.github.io/categories/minecraft/</guid>
-        <description></description>
-        </item>
-        
-    </channel>
+        <lastBuildDate>Thu, 03 Dec 2026 16:42:34 +0800</lastBuildDate><atom:link href="https://lazarus-glhf.github.io/categories/index.xml" rel="self" type="application/rss+xml" /><item>
+            <title>算法</title>
+            <link>https://lazarus-glhf.github.io/categories/%E7%AE%97%E6%B3%95/</link>
+            <pubDate>Wed, 02 Dec 2026 00:00:00 +0000</pubDate>
+            <guid>https://lazarus-glhf.github.io/categories/%E7%AE%97%E6%B3%95/</guid>
+            <description></description>
+        </item><item>
+            <title>Unreal Engine</title>
+            <link>https://lazarus-glhf.github.io/categories/unreal-engine/</link>
+            <pubDate>Thu, 26 Nov 2026 00:00:00 +0000</pubDate>
+            <guid>https://lazarus-glhf.github.io/categories/unreal-engine/</guid>
+            <description></description>
+        </item><item>
+            <title>工具配置</title>
+            <link>https://lazarus-glhf.github.io/categories/%E5%B7%A5%E5%85%B7%E9%85%8D%E7%BD%AE/</link>
+            <pubDate>Wed, 03 Jun 2026 00:00:00 +0000</pubDate>
+            <guid>https://lazarus-glhf.github.io/categories/%E5%B7%A5%E5%85%B7%E9%85%8D%E7%BD%AE/</guid>
+            <description></description>
+        </item><item>
+            <title>C&#43;&#43;</title>
+            <link>https://lazarus-glhf.github.io/categories/c&#43;&#43;/</link>
+            <pubDate>Mon, 23 Dec 2024 00:00:00 +0000</pubDate>
+            <guid>https://lazarus-glhf.github.io/categories/c&#43;&#43;/</guid>
+            <description></description>
+        </item><item>
+            <title>Linux</title>
+            <link>https://lazarus-glhf.github.io/categories/linux/</link>
+            <pubDate>Sat, 22 Jul 2023 00:00:00 +0000</pubDate>
+            <guid>https://lazarus-glhf.github.io/categories/linux/</guid>
+            <description></description>
+        </item><item>
+            <title>Minecraft</title>
+            <link>https://lazarus-glhf.github.io/categories/minecraft/</link>
+            <pubDate>Sat, 22 Jul 2023 00:00:00 +0000</pubDate>
+            <guid>https://lazarus-glhf.github.io/categories/minecraft/</guid>
+            <description></description>
+        </item></channel>
 </rss>

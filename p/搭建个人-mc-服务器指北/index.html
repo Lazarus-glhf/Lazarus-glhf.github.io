@@ -1,22 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-us" dir="ltr">
+<html lang="zh-CN" dir="ltr">
     <head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="Set up a linux Minecraft Server.">
 <title>搭建个人 MC 服务器指北</title>
 
-<link rel='canonical' href='https://lazarus-glhf.github.io/p/%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA-mc-%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8C%87%E5%8C%97/'>
 
-<link rel="stylesheet" href="/scss/style.min.9526de2ebbf2c5f3967309af6b5d5e1d25bb2e0834d4b7109df7d0df2dedec38.css">
-<link rel="stylesheet" href="/css/site-gradient.min.7dbf187d63dcb0c822949eab28a69c95ed7c170fbcdd5f9fbfd1c765e098b0b7.css">
-<meta property='og:title' content="搭建个人 MC 服务器指北">
-<meta property='og:description' content="Set up a linux Minecraft Server.">
-<meta property='og:url' content='https://lazarus-glhf.github.io/p/%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA-mc-%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8C%87%E5%8C%97/'>
-<meta property='og:site_name' content='Lazarus&#39;s Blog'>
-<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='linux' /><meta property='article:tag' content='minecraft' /><meta property='article:published_time' content='2023-07-22T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2024-12-21T20:23:36&#43;08:00'/><meta property='og:image' content='https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/tinify.png' />
-<meta name="twitter:title" content="搭建个人 MC 服务器指北">
-<meta name="twitter:description" content="Set up a linux Minecraft Server."><meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content='https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/tinify.png' />
-    <link rel="icon" href="/blog-avatar-32.png" />
+<link rel="canonical" href="https://lazarus-glhf.github.io/p/%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA-mc-%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8C%87%E5%8C%97/">
 <link rel="stylesheet" href="/font/lxgw-wenkai/1.501.0/regular.css">
 <style>
     @font-face {
@@ -35,9 +24,18 @@
     }
 </style>
 
+<link rel="stylesheet" href="/scss/style.min.428cf01a6f2ee7833887093903f38168c991fa55b9a0fb8dfeeea36283ddcd5e.css">
+<link rel="stylesheet" href="/css/site-gradient.min.7dbf187d63dcb0c822949eab28a69c95ed7c170fbcdd5f9fbfd1c765e098b0b7.css"><meta property='og:title' content="搭建个人 MC 服务器指北">
+<meta property='og:description' content="Set up a linux Minecraft Server.">
+<meta property='og:url' content='https://lazarus-glhf.github.io/p/%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA-mc-%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8C%87%E5%8C%97/'>
+<meta property='og:site_name' content='Lazarus&#39;s Blog'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='linux' /><meta property='article:tag' content='minecraft' /><meta property='article:published_time' content='2023-07-22T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-03T16:42:34&#43;08:00'/><meta property='og:image' content='https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/tinify.png' />
+<meta name="twitter:title" content="搭建个人 MC 服务器指北">
+<meta name="twitter:description" content="Set up a linux Minecraft Server."><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/tinify.png' />
+    <link rel="shortcut icon" href="/blog-avatar-32.png" />
 
 <script defer src="https://cloud.umami.is/script.js" data-website-id="89c9cc18-3cbe-43d9-89a0-bfd85e1b4fd3"></script>
-
 
 
     </head>
@@ -74,27 +72,21 @@
     </button>
 
     <header>
-        
-            
-            <figure class="site-avatar">
+        <figure class="site-avatar">
                 <a href="/">
-                
-                    
-                    
-                    
-                        
-                        <img src="/img/avatar_hu_c996843da127fdcb.jpg" width="300"
-                            height="300" class="site-logo" loading="lazy" alt="Avatar">
-                    
-                
+                    <img src="/img/avatar.jpg"
+                        width="130"
+                        height="130"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
                 </a>
                 
                     <span class="emoji">🤨</span>
                 
             </figure>
-            
         
-        
+
         <div class="site-meta">
             <h1 class="site-name"><a href="/">Lazarus&#39;s Blog</a></h1>
             <h2 class="site-description">Do it, then do it right, then do it better.</h2>
@@ -102,11 +94,10 @@
     </header><ol class="menu-social">
             
                 <li>
-                    <a 
+                    <a
                         href='https://space.bilibili.com/3546379821517316'
-                        target="_blank"
-                        title="Bilibili"
                         rel="me"
+                        title="Bilibili"
                     >
                         
                         
@@ -116,11 +107,10 @@
                 </li>
             
                 <li>
-                    <a 
+                    <a
                         href='https://github.com/Lazarus-glhf'
-                        target="_blank"
-                        title="GitHub"
                         rel="me"
+                        title="GitHub"
                     >
                         
                         
@@ -142,8 +132,6 @@
         <li >
             <a href='/' >
                 
-                
-                
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <polyline points="5 12 3 12 12 3 21 12 19 12" />
@@ -162,8 +150,6 @@
         <li >
             <a href='/about/' >
                 
-                
-                
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="7" r="4" />
@@ -180,8 +166,6 @@
         
         <li >
             <a href='/archives/' >
-                
-                
                 
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
@@ -201,8 +185,6 @@
         <li >
             <a href='/search/' >
                 
-                
-                
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="10" cy="10" r="7" />
@@ -219,8 +201,6 @@
         
         <li >
             <a href='/links/' >
-                
-                
                 
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
@@ -265,7 +245,6 @@
         </li>
     </ol>
 </aside>
-
     <aside class="sidebar right-sidebar sticky">
         
             
@@ -284,9 +263,10 @@
 
         </div>
         <h2 class="widget-title section-title">目录</h2>
-        
+
         <div class="widget--toc">
-            <nav id="TableOfContents">
+            <nav class="toc-nav" id="TableOfContents" aria-label="目录">
+                
   <ul>
     <li><a href="#what-do-you-need"><strong>What do you need</strong></a></li>
     <li><a href="#java-环境"><strong>Java 环境</strong></a></li>
@@ -303,7 +283,8 @@
     </li>
     <li><a href="#frp">Frp</a></li>
   </ul>
-</nav>
+
+            </nav>
         </div>
     </section>
 
@@ -315,26 +296,30 @@
             <main class="main full-width">
     <article class="has-image main-article">
     <header class="article-header">
-        <div class="article-image">
-            <a href="/p/%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA-mc-%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8C%87%E5%8C%97/">
-                
-                    <img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/tinify.png" loading="lazy" alt="Featured image of post 搭建个人 MC 服务器指北" />
-                
-            </a>
-        </div>
+    <div class="article-image">
+        <a href="/p/%E6%90%AD%E5%BB%BA%E4%B8%AA%E4%BA%BA-mc-%E6%9C%8D%E5%8A%A1%E5%99%A8%E6%8C%87%E5%8C%97/">
+            <img alt="Featured image of post 搭建个人 MC 服务器指北" height="768" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/tinify.png" srcset="/tinify_4179104027961263377_hu_83c518b2935e3c3a.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/tinify.png 1365w" width="1365">
+        </a>
+    </div>
     
 
     <div class="article-details">
     
     <header class="article-category">
         
-        <a href="/categories/linux/" >
-            Linux
-        </a>
+            
+            
+            
+            <a href="/categories/linux/" style="background-color: hsl(237, 60%, 84%); color: hsl(237, 60%, 15%);">
+                Linux
+            </a>
         
-        <a href="/categories/minecraft/" >
-            Minecraft
-        </a>
+            
+            
+            
+            <a href="/categories/minecraft/" style="background-color: hsl(56, 60%, 84%); color: hsl(56, 60%, 15%);">
+                Minecraft
+            </a>
         
     </header>
     
@@ -345,9 +330,7 @@
         </h2>
 
         
-        <h3 class="article-subtitle">
-            Set up a linux Minecraft Server.
-        </h3>
+        <h3 class="article-subtitle">Set up a linux Minecraft Server.</h3>
         
     </div>
 
@@ -355,10 +338,14 @@
     
     
     
-    <footer class="article-time">
+    
+
+    
+    <footer class="article-meta">
         
-        <div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
   <circle cx="18" cy="18" r="4" />
@@ -367,13 +354,11 @@
   <path d="M3 11h16" />
   <path d="M18 16.496v1.504l1 1" />
 </svg>
-            <time class="article-time--published">Jul 22, 2023</time>
-        </div>
-        
+                    <time class="article-time--published" datetime='2023-07-22T00:00:00Z'>7月 22, 2023</time>
+                
 
-        
-        <div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
   <polyline points="12 7 12 12 15 15" />
@@ -381,14 +366,11 @@
 
 
 
-            <time class="article-time--reading">
-                阅读时长: 4 分钟
-            </time>
-        </div>
-        
+                    <time class="article-time--reading">阅读时长: 4 分钟</time>
+                
 
-        <div class="article-lastmod">
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
   <polyline points="12 7 12 12 15 15" />
@@ -396,32 +378,37 @@
 
 
 
-            <time>
-                Dec 21, 2024 20:23 &#43;0800
-            </time>
-        </div>
-        
-        
-        
-        <div>
-            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734693019775" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1619" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M935.393882 172.092235l-84.510117-84.570353c-34.032941-34.093176-93.665882-34.093176-127.819294 0l-545.551059 545.611294-103.725177 318.524236 316.114824-106.315294 545.430588-545.490824a90.352941 90.352941 0 0 0 0.060235-127.759059zM186.368 800.768l38.851765-119.205647 116.495059 116.555294-118.241883 39.755294-37.104941-37.104941z m75.956706-167.213176l330.87247-330.872471 127.156706 127.096471-330.932706 330.932705-127.09647-127.156705z m373.458823-373.519059l43.91153-43.91153 127.156706 127.096471-43.91153 43.911529-127.156706-127.09647z m257.024-2.770824l-43.369411 43.369412-127.156706-127.096471 43.369412-43.429647a30.840471 30.840471 0 0 1 42.586352 0l84.510118 84.570353a30.117647 30.117647 0 0 1 0.060235 42.586353z" p-id="1620" fill="#8a8a8a"></path></svg>
-            <time class="article-words">
-                1967 字
-            </time>
-        </div>
-        
-    </footer>
-    </footer>
-    
+                    <time class="article-lastmod" datetime='2026-12-03T16:42:34&#43;08:00'>
+                        12月 03, 2026 16:42 &#43;0800
+                    </time>
+                
 
+                
+                    <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734693019775" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1619" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M935.393882 172.092235l-84.510117-84.570353c-34.032941-34.093176-93.665882-34.093176-127.819294 0l-545.551059 545.611294-103.725177 318.524236 316.114824-106.315294 545.430588-545.490824a90.352941 90.352941 0 0 0 0.060235-127.759059zM186.368 800.768l38.851765-119.205647 116.495059 116.555294-118.241883 39.755294-37.104941-37.104941z m75.956706-167.213176l330.87247-330.872471 127.156706 127.096471-330.932706 330.932705-127.09647-127.156705z m373.458823-373.519059l43.91153-43.91153 127.156706 127.096471-43.91153 43.911529-127.156706-127.09647z m257.024-2.770824l-43.369411 43.369412-127.156706-127.096471 43.369412-43.429647a30.840471 30.840471 0 0 1 42.586352 0l84.510118 84.570353a30.117647 30.117647 0 0 1 0.060235 42.586353z" p-id="1620" fill="#8a8a8a"></path></svg>
+                    <span class="article-words">1967 字</span>
+                
+            </div>
+        
+
+        
+
+        
+    </footer>
     
 </div>
 </header>
 
     
-        <details class="mobile-toc">
-            <summary>目录</summary>
-            <nav id="mobile-table-of-contents">
+    <aside class="article-toc mobile-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>目录</span>
+                </div>
+            </summary>
+            <nav class="toc-nav" aria-label="目录">
+                
   <ul>
     <li><a href="#what-do-you-need"><strong>What do you need</strong></a></li>
     <li><a href="#java-环境"><strong>Java 环境</strong></a></li>
@@ -438,8 +425,10 @@
     </li>
     <li><a href="#frp">Frp</a></li>
   </ul>
-</nav>
+
+            </nav>
         </details>
+    </aside>
     
 
     <section class="article-content">
@@ -485,84 +474,34 @@
 <h2 id="minecraft-服务器配置"><strong>MineCraft 服务器配置</strong>
 </h2><h3 id="服务器下载">服务器下载
 </h3><p>MC 服务器种类繁多，这里以 Fabric Minecraft Server Launcher 为例。</p>
-<blockquote>
-<p><em><strong>Fabric is a lightweight, experimental modding toolchain for Minecraft.</strong></em></p>
-</blockquote>
+
+    <blockquote>
+        <p><em><strong>Fabric is a lightweight, experimental modding toolchain for Minecraft.</strong></em></p>
+
+    </blockquote>
 <p>下载服务器资产非常简单，访问 <a class="link" href="https://fabricmc.net/use/server/"  target="_blank" rel="noopener"
     >Download Minecraft Server Launcher</a> 界面:<br>
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721105307.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="Download Minecraft Server Launcher"
-	
-	
->
+<img alt="Download Minecraft Server Launcher" class="gallery-image" data-flex-basis="242px" data-flex-grow="101" height="866" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721105307.png" srcset="/20230721105307_4115926206997568509_hu_a1bf05d727a40f5d.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721105307.png 875w" width="875">
 选择 Mincraft 版本，会自动生成资源下载链接，这里以 JE 1.20.1 为例。我们复制 Fabric 下载界面提供的下载指令 <code>curl -OJ https://meta.fabricmc.net/v2/versions/loader/1.20.1/0.14.21/0.11.2/server/jar</code> 至 linux 终端并运行。
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721105847.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="Download Link"
-	
-	
-><br>
+<img alt="Download Link" class="gallery-image" data-flex-basis="1334px" data-flex-grow="555" height="218" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721105847.png" srcset="/20230721105847_9560995282332270778_hu_800dffdde9dfc9a3.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721105847.png 1212w" width="1212"><br>
 会获得一个服务器的 jar 包。接着我们在服务器所在文件夹创建一个服务器启动脚本 <code>vim run.sh</code>, 将 Fabric 下载界面提供的启动命令 <code>java -Xmx2G -jar fabric-server-mc.1.20.1-loader.0.14.21-launcher.0.11.2.jar nogui</code> 输入，保存并退出。
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721110919.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="run.sh"
-	
-	
-></p>
-<blockquote>
-<p>列举一些 run.sh 可能用到的参数<br>
+<img alt="run.sh" class="gallery-image" data-flex-basis="1463px" data-flex-grow="609" height="154" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721110919.png" srcset="/20230721110919_9036658981254784035_hu_fdc1c6c146576440.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721110919.png 939w" width="939"></p>
+
+    <blockquote>
+        <p>列举一些 run.sh 可能用到的参数<br>
 1. -Xmx?G ? 为服务器最多可用内存<br>
 2. -Xms?G ? 为服务器最小占用内存<br>
 3. nogui 不启用服务器 GUI<br>
 4. -jar 后面为 Server Launcher 的名字，如果强迫症看着默认名字难受修改了的话，启动脚本需要修改</p>
-</blockquote>
+
+    </blockquote>
 <p>随后我们别忘了给运行脚本执行权限，<code>chomod +x run.sh</code>。此时我们可以直接运行脚本了 <code>./run.sh</code>，启动器会自动下载服务器核心资源，并生成需要的资产。
-第一次运行会失败，并且给出下列提示: <img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111242.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="EULA"
-	
-	
-><br>
+第一次运行会失败，并且给出下列提示: <img alt="EULA" class="gallery-image" data-flex-basis="4069px" data-flex-grow="1695" height="69" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111242.png" srcset="/20230721111242_13422433772122102413_hu_3a9aad834c94973a.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111242.png 1170w" width="1170"><br>
 这里我们需要去修改刚刚生成的 eula 用户许可文件。<code>ls</code> 查看本地文件发现有一个 <code>eula.txt</code>, 我们 <code>vim eula.txt</code> 去修改它。
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111625.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="eula"
-	
-	
-><br>
+<img alt="eula" class="gallery-image" data-flex-basis="1667px" data-flex-grow="694" height="170" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111625.png" srcset="/20230721111625_15838279823763998379_hu_4f5c5faf829c7713.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111625.png 1181w" width="1181"><br>
 我们将最后一行的 <code>eula=false</code> 改为 <code>eula=true</code> 即可，保存并退出。<br>
 此时已经可以连接服务器愉快地玩耍了，但在此之前，我们可能还需要修改一些服务器的配置项。让我们输入 <code>stop</code> 终止服务器运行。我们查看服务器目录下的文件，发现有一个 <code>server.properties</code> 文件，这个就是服务器的配置文件，里面有着非常多的配置项。
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721112213.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="server directory"
-	
-	
->
+<img alt="server directory" class="gallery-image" data-flex-basis="1660px" data-flex-grow="691" height="137" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721112213.png" srcset="/20230721112213_10602331059987098746_hu_cda0daf4eacf8524.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721112213.png 948w" width="948">
 关于具体选项的作用，可以查看 Minecraft Wiki 了解更多: <a class="link" href="https://minecraft.fandom.com/wiki/Server.properties"  target="_blank" rel="noopener"
     >Server.properties</a>，这里主要提及几个比较重要的配置项：</p>
 <div class="highlight"><div class="chroma">
@@ -582,16 +521,7 @@
 </span></span></code></pre></td></tr></table>
 </div>
 </div><p>完成配置文件修改后我们再次运行 <code>run.sh</code>，如果显示以下的画面，恭喜你，服务器成功运行了！
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111853.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="server running"
-	
-	
-></p>
+<img alt="server running" class="gallery-image" data-flex-basis="240px" data-flex-grow="100" height="963" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111853.png" srcset="/20230721111853_17667440343158224708_hu_3e6b9a4d0f4cc335.png 800w, https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230721111853.png 964w" width="964"></p>
 <h2 id="tmux"><strong>Tmux</strong>
 </h2><p>当我们在服务器运行时把终端的黑框框关掉时(包括 ssh 的终端)，那么服务器也会被直接关闭。显然我们不可能一直开着这个黑框框在电脑上，所以我们需要一些小工具，比如 <strong>Tmux</strong>。</p>
 <h3 id="速通-tmux">速通 Tmux
@@ -610,9 +540,11 @@
 </ol>
 <h2 id="frp">Frp
 </h2><p>Frp 是什么？</p>
-<blockquote>
-<p>frp 是一个专注于内网穿透的高性能的反向代理应用，支持 TCP、UDP、HTTP、HTTPS 等多种协议。可以将内网服务以安全、便捷的方式通过具有公网 IP 节点的中转暴露到公网。</p>
-</blockquote>
+
+    <blockquote>
+        <p>frp 是一个专注于内网穿透的高性能的反向代理应用，支持 TCP、UDP、HTTP、HTTPS 等多种协议。可以将内网服务以安全、便捷的方式通过具有公网 IP 节点的中转暴露到公网。</p>
+
+    </blockquote>
 <p>关于 Frp 的更多内容，可以查阅<a class="link" href="https://frps.cn/11.html"  target="_blank" rel="noopener"
     >官方文档</a>与 <a class="link" href="https://github.com/fatedier/frp"  target="_blank" rel="noopener"
     >Github 仓库</a>。<br>
@@ -624,31 +556,13 @@
     >Releases</a>，获取所需版本的下载链接。</li>
 <li>在 Server (公网)和 Client (内网)上分别执行 <code>wget https://github.com/fatedier/frp/releases/download/v0.51.1/frp_0.51.1_linux_amd64.tar.gz</code> 指令下载预编译好的文件。</li>
 <li><code>tar -zxvf frp.tar.gz</code> 解压文件，可以获得如下文件：
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230722183125.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="frp"
-	
-	
-></li>
+<img alt="frp" class="gallery-image" data-flex-basis="3432px" data-flex-grow="1430" height="50" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230722183125.png" width="715"></li>
 </ul>
 </li>
 <li>配置 Frp
 <ul>
 <li>配置服务端(公网)文件 frps.ini，默认状态下 frps.ini 的内容是这样的。设置了 frp 服务器用户接收客户端连接的端口为默认的 7000。这里我们要记住端口，以及公网的 ip 地址。
-<img src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230722183425.png"
-	
-	
-	
-	loading="lazy"
-	
-		alt="frps"
-	
-	
-></li>
+<img alt="frps" class="gallery-image" data-flex-basis="2451px" data-flex-grow="1021" height="70" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="https://cdn.jsdelivr.net/gh/Lazarus-glhf/ImageStorage@main/Blog/20230722183425.png" width="715"></li>
 <li>配置客户端(局域网)文件 frpc.ini。默认状态下 frpc.ini 的内容是这样的:</li>
 </ul>
 </li>
@@ -715,8 +629,7 @@
 
 </section>
 
-
-    <footer class="article-footer">
+    <footer class="article-meta article-footer">
     
     <section class="article-tags">
         
@@ -728,7 +641,7 @@
 
 
     
-    <section class="article-copyright">
+    <section class="article-copyright inline-meta">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
@@ -739,7 +652,7 @@
 
         <span>Licensed under CC BY-NC-SA 4.0</span>
     </section>
-    <section class="article-lastmod">
+    <section class="article-lastmod inline-meta">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
@@ -749,7 +662,7 @@
 
 
         <span>
-            最后更新于 Dec 21, 2024 20:23 &#43;0800
+            最后更新于 12月 03, 2026 16:42 &#43;0800
         </span>
     </section></footer>
 
@@ -764,14 +677,15 @@
      
     
         
-    <template id="giscus-client">
+
+        <template id="giscus-client">
     <script src="https://giscus.app/client.js"
             data-repo="Lazarus-glhf/Lazarus-glhf.github.io" data-repo-id="R_kgDOM4flvQ"
             data-category="Announcements" data-category-id="DIC_kwDOM4flvc4DME1T"
             data-mapping="pathname" data-strict="0"
             data-reactions-enabled="1" data-emit-metadata="0"
             data-input-position="bottom" data-lang="zh-CN"
-             crossorigin="anonymous" async></script>
+            data-loading="lazy" crossorigin="anonymous" async></script>
 </template>
 <script>
     (() => {
@@ -787,14 +701,14 @@
 
         
         const frameWindow = () => document.querySelector('iframe.giscus-frame')?.contentWindow;
-        function syncTheme() {
+        const syncTheme = () => {
             frameWindow()?.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, 'https://giscus.app');
-        }
+        };
         window.addEventListener('onColorSchemeChange', syncTheme);
         window.addEventListener('message', function onReady(event) {
             if (event.origin === 'https://giscus.app' && event.data?.giscus?.resizeHeight &&
                 event.source === frameWindow()) {
-                if (client.dataset.theme !== currentTheme()) syncTheme();
+                syncTheme();
                 window.removeEventListener('message', onReady);
             }
         });
@@ -804,130 +718,96 @@
     
 
     <footer class="site-footer">
-    
     <section class="running-time">
         本博客已稳定运行 <span id="runningdays" class="running-days"></span>
     </section>
     <section class="copyright">
-        &copy; 
+        &copy;
         
-            2024 - 
+            2024 -
         
         2026 Lazarus
     </section>
+
     <section class="powerby">
         使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
-        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="3.29.0">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
     </section>
 </footer>
 
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe-lightbox.esm.min.js")).default;
+        const styleHref = "https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.esm.min.js")
+        });
+        lightbox.init();
+    }
+</script>
 
     
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-
-    
-    <div class="pswp__bg"></div>
-
-    
-    <div class="pswp__scroll-wrap">
-
-        
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-
-        
-        <div class="pswp__ui pswp__ui--hidden">
-
-            <div class="pswp__top-bar">
-
-                
-
-                <div class="pswp__counter"></div>
-
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-
-                
-                
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                        <div class="pswp__preloader__cut">
-                            <div class="pswp__preloader__donut"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div>
-            </div>
-
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-
-        </div>
-
-    </div>
-
-</div><script 
-                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
-                defer
-                >
-            </script><script 
-                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
-                defer
-                >
-            </script><link 
-                rel="stylesheet" 
-                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
-            ><link 
-                rel="stylesheet" 
-                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
-            >
 
             </main>
         </div>
-        <script 
-                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
-                
-                >
-            </script><script type="text/javascript" src="/ts/main.de8ed22de9e9054d6edd078d9dda42f59ff6c65530449be92aafc7348e3dec8e.js" defer></script><script type="text/javascript" src="/ts/custom.bd159c49130eafec5f182a5a80f881a431bc4d45c408c1270857dc6553871567.js" defer></script>
+        
+<script type="text/javascript" src="/ts/main.f856840516f7c2ad1769a8f5937e3d08d6cb386e2cd2dd025ae696e0ff207958.js" defer></script><script type="text/javascript" src="/ts/custom.2b003a7daff421dd2278838990bd10df5ab6aeb50a57702ffe0020c3d19ade89.js" defer></script>
 <script>
-    (function(){var w=window;if(w.ChannelIO){return w.console.error("ChannelIO script included twice.");}var ch=function(){ch.c(arguments);};ch.q=[];ch.c=function(args){ch.q.push(args);};w.ChannelIO=ch;function l(){if(w.ChannelIOInitialized){return;}w.ChannelIOInitialized=true;var s=document.createElement("script");s.type="text/javascript";s.async=true;s.src="https://cdn.channel.io/plugin/ch-plugin-web.js";var x=document.getElementsByTagName("script")[0];if(x.parentNode){x.parentNode.insertBefore(s,x);}}if(document.readyState==="complete"){l();}else{w.addEventListener("DOMContentLoaded",l);w.addEventListener("load",l);}})();
-  
-    ChannelIO('boot', {
-      "pluginKey": "6916cfa7-b953-4dbd-a21f-ff71e9e1b515"
-    });
-</script>
+    (() => {
+        const startedAt = new Date('2024-12-19T00:00:00');
+        const target = document.getElementById('runningdays');
+        if (target) {
+            const elapsed = Date.now() - startedAt.getTime();
+            const days = Math.floor(elapsed / 86400000);
+            const hours = Math.floor((elapsed % 86400000) / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            target.textContent = `${days}天${hours}小时${minutes}分钟`;
+        }
 
-  
-<script>
-  let s1 = '2024-12-19'; 
-  s1 = new Date(s1.replace(/-/g, "/"));
-  let s2 = new Date();
-  let timeDifference = s2.getTime() - s1.getTime();
+        const windowRef = window;
+        if (windowRef.ChannelIO) return;
 
-  let days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
-  let hours = Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  let minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+        const channel = (...args) => channel.c(args);
+        channel.q = [];
+        channel.c = (args) => channel.q.push(args);
+        windowRef.ChannelIO = channel;
 
-  let result = days + "天" + hours + "小时" + minutes + "分钟";
-  document.getElementById('runningdays').innerHTML = result;
+        const loadChannel = () => {
+            if (windowRef.ChannelIOInitialized) return;
+            windowRef.ChannelIOInitialized = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://cdn.channel.io/plugin/ch-plugin-web.js';
+            document.head.append(script);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadChannel, { once: true });
+        } else {
+            loadChannel();
+        }
+
+        channel('boot', { pluginKey: '6916cfa7-b953-4dbd-a21f-ff71e9e1b515' });
+    })();
 </script>
 
     </body>

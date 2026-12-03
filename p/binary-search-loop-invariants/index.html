@@ -1,22 +1,11 @@
 <!DOCTYPE html>
-<html lang="en-us" dir="ltr">
+<html lang="zh-CN" dir="ltr">
     <head><meta charset='utf-8'>
 <meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="从循环不变量推导二分查找的边界更新，用 C++ 实现 lower_bound，并应用到区间端点和旋转数组查找。">
 <title>二分查找：基于循环不变量的推导与实现</title>
 
-<link rel='canonical' href='https://lazarus-glhf.github.io/p/binary-search-loop-invariants/'>
 
-<link rel="stylesheet" href="/scss/style.min.9526de2ebbf2c5f3967309af6b5d5e1d25bb2e0834d4b7109df7d0df2dedec38.css">
-<link rel="stylesheet" href="/css/site-gradient.min.7dbf187d63dcb0c822949eab28a69c95ed7c170fbcdd5f9fbfd1c765e098b0b7.css">
-<meta property='og:title' content="二分查找：基于循环不变量的推导与实现">
-<meta property='og:description' content="从循环不变量推导二分查找的边界更新，用 C++ 实现 lower_bound，并应用到区间端点和旋转数组查找。">
-<meta property='og:url' content='https://lazarus-glhf.github.io/p/binary-search-loop-invariants/'>
-<meta property='og:site_name' content='Lazarus&#39;s Blog'>
-<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='二分查找' /><meta property='article:tag' content='C&#43;&#43;' /><meta property='article:tag' content='LeetCode' /><meta property='article:published_time' content='2026-12-02T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-02T16:33:29&#43;08:00'/><meta property='og:image' content='https://lazarus-glhf.github.io/p/binary-search-loop-invariants/cover.svg' />
-<meta name="twitter:title" content="二分查找：基于循环不变量的推导与实现">
-<meta name="twitter:description" content="从循环不变量推导二分查找的边界更新，用 C++ 实现 lower_bound，并应用到区间端点和旋转数组查找。"><meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:image" content='https://lazarus-glhf.github.io/p/binary-search-loop-invariants/cover.svg' />
-    <link rel="icon" href="/blog-avatar-32.png" />
+<link rel="canonical" href="https://lazarus-glhf.github.io/p/binary-search-loop-invariants/">
 <link rel="stylesheet" href="/font/lxgw-wenkai/1.501.0/regular.css">
 <style>
     @font-face {
@@ -35,9 +24,18 @@
     }
 </style>
 
+<link rel="stylesheet" href="/scss/style.min.428cf01a6f2ee7833887093903f38168c991fa55b9a0fb8dfeeea36283ddcd5e.css">
+<link rel="stylesheet" href="/css/site-gradient.min.7dbf187d63dcb0c822949eab28a69c95ed7c170fbcdd5f9fbfd1c765e098b0b7.css"><meta property='og:title' content="二分查找：基于循环不变量的推导与实现">
+<meta property='og:description' content="从循环不变量推导二分查找的边界更新，用 C++ 实现 lower_bound，并应用到区间端点和旋转数组查找。">
+<meta property='og:url' content='https://lazarus-glhf.github.io/p/binary-search-loop-invariants/'>
+<meta property='og:site_name' content='Lazarus&#39;s Blog'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='二分查找' /><meta property='article:tag' content='C&#43;&#43;' /><meta property='article:tag' content='LeetCode' /><meta property='article:published_time' content='2026-12-02T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-02T16:33:29&#43;08:00'/><meta property='og:image' content='https://lazarus-glhf.github.io/p/binary-search-loop-invariants/cover.svg' />
+<meta name="twitter:title" content="二分查找：基于循环不变量的推导与实现">
+<meta name="twitter:description" content="从循环不变量推导二分查找的边界更新，用 C++ 实现 lower_bound，并应用到区间端点和旋转数组查找。"><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://lazarus-glhf.github.io/p/binary-search-loop-invariants/cover.svg' />
+    <link rel="shortcut icon" href="/blog-avatar-32.png" />
 
 <script defer src="https://cloud.umami.is/script.js" data-website-id="89c9cc18-3cbe-43d9-89a0-bfd85e1b4fd3"></script>
-
 
 
     </head>
@@ -74,27 +72,21 @@
     </button>
 
     <header>
-        
-            
-            <figure class="site-avatar">
+        <figure class="site-avatar">
                 <a href="/">
-                
-                    
-                    
-                    
-                        
-                        <img src="/img/avatar_hu_c996843da127fdcb.jpg" width="300"
-                            height="300" class="site-logo" loading="lazy" alt="Avatar">
-                    
-                
+                    <img src="/img/avatar.jpg"
+                        width="130"
+                        height="130"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
                 </a>
                 
                     <span class="emoji">🤨</span>
                 
             </figure>
-            
         
-        
+
         <div class="site-meta">
             <h1 class="site-name"><a href="/">Lazarus&#39;s Blog</a></h1>
             <h2 class="site-description">Do it, then do it right, then do it better.</h2>
@@ -102,11 +94,10 @@
     </header><ol class="menu-social">
             
                 <li>
-                    <a 
+                    <a
                         href='https://space.bilibili.com/3546379821517316'
-                        target="_blank"
-                        title="Bilibili"
                         rel="me"
+                        title="Bilibili"
                     >
                         
                         
@@ -116,11 +107,10 @@
                 </li>
             
                 <li>
-                    <a 
+                    <a
                         href='https://github.com/Lazarus-glhf'
-                        target="_blank"
-                        title="GitHub"
                         rel="me"
+                        title="GitHub"
                     >
                         
                         
@@ -142,8 +132,6 @@
         <li >
             <a href='/' >
                 
-                
-                
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <polyline points="5 12 3 12 12 3 21 12 19 12" />
@@ -162,8 +150,6 @@
         <li >
             <a href='/about/' >
                 
-                
-                
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="7" r="4" />
@@ -180,8 +166,6 @@
         
         <li >
             <a href='/archives/' >
-                
-                
                 
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
@@ -201,8 +185,6 @@
         <li >
             <a href='/search/' >
                 
-                
-                
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="10" cy="10" r="7" />
@@ -219,8 +201,6 @@
         
         <li >
             <a href='/links/' >
-                
-                
                 
                     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
@@ -265,7 +245,6 @@
         </li>
     </ol>
 </aside>
-
     <aside class="sidebar right-sidebar sticky">
         
             
@@ -284,9 +263,10 @@
 
         </div>
         <h2 class="widget-title section-title">目录</h2>
-        
+
         <div class="widget--toc">
-            <nav id="TableOfContents">
+            <nav class="toc-nav" id="TableOfContents" aria-label="目录">
+                
   <ul>
     <li><a href="#0-概述">0. 概述</a></li>
     <li><a href="#1-问题的转化">1. 问题的转化</a>
@@ -342,7 +322,8 @@
       </ul>
     </li>
   </ul>
-</nav>
+
+            </nav>
         </div>
     </section>
 
@@ -354,22 +335,23 @@
             <main class="main full-width">
     <article class="has-image main-article">
     <header class="article-header">
-        <div class="article-image">
-            <a href="/p/binary-search-loop-invariants/">
-                
-                    <img src="/p/binary-search-loop-invariants/cover.svg" loading="lazy" alt="Featured image of post 二分查找：基于循环不变量的推导与实现" />
-                
-            </a>
-        </div>
+    <div class="article-image">
+        <a href="/p/binary-search-loop-invariants/">
+            <img alt="Featured image of post 二分查找：基于循环不变量的推导与实现" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/p/binary-search-loop-invariants/cover.svg">
+        </a>
+    </div>
     
 
     <div class="article-details">
     
     <header class="article-category">
         
-        <a href="/categories/%E7%AE%97%E6%B3%95/" >
-            算法
-        </a>
+            
+            
+            
+            <a href="/categories/%E7%AE%97%E6%B3%95/" style="background-color: hsl(345, 60%, 84%); color: hsl(345, 60%, 15%);">
+                算法
+            </a>
         
     </header>
     
@@ -380,9 +362,7 @@
         </h2>
 
         
-        <h3 class="article-subtitle">
-            从循环不变量推导二分查找的边界更新，用 C&#43;&#43; 实现 lower_bound，并应用到区间端点和旋转数组查找。
-        </h3>
+        <h3 class="article-subtitle">从循环不变量推导二分查找的边界更新，用 C&#43;&#43; 实现 lower_bound，并应用到区间端点和旋转数组查找。</h3>
         
     </div>
 
@@ -390,10 +370,14 @@
     
     
     
-    <footer class="article-time">
+    
+
+    
+    <footer class="article-meta">
         
-        <div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
   <circle cx="18" cy="18" r="4" />
@@ -402,13 +386,11 @@
   <path d="M3 11h16" />
   <path d="M18 16.496v1.504l1 1" />
 </svg>
-            <time class="article-time--published">Dec 02, 2026</time>
-        </div>
-        
+                    <time class="article-time--published" datetime='2026-12-02T00:00:00Z'>12月 02, 2026</time>
+                
 
-        
-        <div>
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
   <polyline points="12 7 12 12 15 15" />
@@ -416,14 +398,11 @@
 
 
 
-            <time class="article-time--reading">
-                阅读时长: 10 分钟
-            </time>
-        </div>
-        
+                    <time class="article-time--reading">阅读时长: 10 分钟</time>
+                
 
-        <div class="article-lastmod">
-            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
   <polyline points="12 7 12 12 15 15" />
@@ -431,32 +410,37 @@
 
 
 
-            <time>
-                Dec 02, 2026 16:33 &#43;0800
-            </time>
-        </div>
-        
-        
-        
-        <div>
-            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734693019775" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1619" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M935.393882 172.092235l-84.510117-84.570353c-34.032941-34.093176-93.665882-34.093176-127.819294 0l-545.551059 545.611294-103.725177 318.524236 316.114824-106.315294 545.430588-545.490824a90.352941 90.352941 0 0 0 0.060235-127.759059zM186.368 800.768l38.851765-119.205647 116.495059 116.555294-118.241883 39.755294-37.104941-37.104941z m75.956706-167.213176l330.87247-330.872471 127.156706 127.096471-330.932706 330.932705-127.09647-127.156705z m373.458823-373.519059l43.91153-43.91153 127.156706 127.096471-43.91153 43.911529-127.156706-127.09647z m257.024-2.770824l-43.369411 43.369412-127.156706-127.096471 43.369412-43.429647a30.840471 30.840471 0 0 1 42.586352 0l84.510118 84.570353a30.117647 30.117647 0 0 1 0.060235 42.586353z" p-id="1620" fill="#8a8a8a"></path></svg>
-            <time class="article-words">
-                4921 字
-            </time>
-        </div>
-        
-    </footer>
-    </footer>
-    
+                    <time class="article-lastmod" datetime='2026-12-02T16:33:29&#43;08:00'>
+                        12月 02, 2026 16:33 &#43;0800
+                    </time>
+                
 
+                
+                    <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734693019775" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1619" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M935.393882 172.092235l-84.510117-84.570353c-34.032941-34.093176-93.665882-34.093176-127.819294 0l-545.551059 545.611294-103.725177 318.524236 316.114824-106.315294 545.430588-545.490824a90.352941 90.352941 0 0 0 0.060235-127.759059zM186.368 800.768l38.851765-119.205647 116.495059 116.555294-118.241883 39.755294-37.104941-37.104941z m75.956706-167.213176l330.87247-330.872471 127.156706 127.096471-330.932706 330.932705-127.09647-127.156705z m373.458823-373.519059l43.91153-43.91153 127.156706 127.096471-43.91153 43.911529-127.156706-127.09647z m257.024-2.770824l-43.369411 43.369412-127.156706-127.096471 43.369412-43.429647a30.840471 30.840471 0 0 1 42.586352 0l84.510118 84.570353a30.117647 30.117647 0 0 1 0.060235 42.586353z" p-id="1620" fill="#8a8a8a"></path></svg>
+                    <span class="article-words">4921 字</span>
+                
+            </div>
+        
+
+        
+
+        
+    </footer>
     
 </div>
 </header>
 
     
-        <details class="mobile-toc">
-            <summary>目录</summary>
-            <nav id="mobile-table-of-contents">
+    <aside class="article-toc mobile-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>目录</span>
+                </div>
+            </summary>
+            <nav class="toc-nav" aria-label="目录">
+                
   <ul>
     <li><a href="#0-概述">0. 概述</a></li>
     <li><a href="#1-问题的转化">1. 问题的转化</a>
@@ -512,17 +496,21 @@
       </ul>
     </li>
   </ul>
-</nav>
+
+            </nav>
         </details>
+    </aside>
     
 
     <section class="article-content">
     
+    
     <blockquote>
-<p>本文以 LeetCode <a class="link" href="https://leetcode.cn/problems/binary-search/"  target="_blank" rel="noopener"
+        <p>本文以 LeetCode <a class="link" href="https://leetcode.cn/problems/binary-search/"  target="_blank" rel="noopener"
     >704. 二分查找</a>、<a class="link" href="https://leetcode.cn/problems/find-first-and-last-position-of-element-in-sorted-array/"  target="_blank" rel="noopener"
     >34. 在排序数组中查找元素的第一个和最后一个位置</a> 为例。文中关于程序输出与错误行为的结论，均已在 GCC 13.2（编译选项 <code>-std=c++17 -D_GLIBCXX_DEBUG -ftrapv</code>）下编译运行验证。</p>
-</blockquote>
+
+    </blockquote>
 <h2 id="0-概述">0. 概述
 </h2><p>二分查找的本质并非&quot;查找等于 target 的元素&quot;，而是：<strong>当某一判定条件将序列划分为&quot;前段均不满足、后段均满足&quot;两部分时，确定二者的分界位置</strong>。每次比较可排除一半的候选区间，因此时间复杂度为 O(log n)。</p>
 <p>二分查找实现的正确性取决于三个要素的一致性：<strong>区间的开闭形式、循环条件、边界的收缩方式</strong>。这三者均由同一个循环不变量所决定。</p>
@@ -569,9 +557,11 @@
 </span></span></code></pre></td></tr></table>
 </div>
 </div><p>由于数组有序，判定结果必然呈现&quot;前段全为 F、后段全为 T&quot;的形式，即判定条件具有<strong>单调性</strong>。由此，各类二分查找问题可统一表述为：</p>
-<blockquote>
-<p><strong>求首个满足判定条件（T）的位置。</strong></p>
-</blockquote>
+
+    <blockquote>
+        <p><strong>求首个满足判定条件（T）的位置。</strong></p>
+
+    </blockquote>
 <ul>
 <li><a class="link" href="https://leetcode.cn/problems/binary-search/"  target="_blank" rel="noopener"
     >704 题</a>（查找元素）：检查首个 T 处的元素是否等于 <code>target</code>；</li>
@@ -581,9 +571,11 @@
     >35 题</a>（插入位置）：同样为首个 T 的位置。例如 <code>target = 6</code> 时判定序列为 <code>F T T T T T</code>，首个 T 位于下标 1，而 <code>nums[1] = 7 ≠ 6</code>，故 6 不存在于数组中；同时下标 1 恰为其插入位置。</li>
 </ul>
 <p>因此，二分查找的根本前提并非数组整体有序，而是<strong>判定条件的单调性</strong>。这也解释了为何旋转排序数组等整体无序的问题仍可采用二分查找。</p>
-<blockquote>
-<p><strong>要点</strong>：二分查找所求的是判定结果由 F 转为 T 的分界位置，而非某个特定值。</p>
-</blockquote>
+
+    <blockquote>
+        <p><strong>要点</strong>：二分查找所求的是判定结果由 F 转为 T 的分界位置，而非某个特定值。</p>
+
+    </blockquote>
 <h3 id="13-无解时的返回值n-与-stl-的-end">1.3 无解时的返回值：<code>n</code> 与 STL 的 <code>end()</code>
 </h3><p>当 <code>target = 100</code> 时，判定序列全部为 F，不存在&quot;首个 T&quot;。此时合理的返回值为 <strong><code>n</code></strong> 而非 <code>-1</code>：</p>
 <div class="highlight"><div class="chroma">
@@ -933,9 +925,11 @@
 	</tbody>
 </table></div>
 <p>对于下标上的二分（如 n ≤ 10⁵），<code>l + r</code> 不会溢出；风险主要出现在<strong>值域</strong>上的二分（例如区间 <code>[0, 2e9]</code>）或区间包含负数的场景。</p>
-<blockquote>
-<p><strong>要点</strong>：统一采用 <code>l + (r - l) / 2</code>，既可避免溢出，又能保证取左中点。</p>
-</blockquote>
+
+    <blockquote>
+        <p><strong>要点</strong>：统一采用 <code>l + (r - l) / 2</code>，既可避免溢出，又能保证取左中点。</p>
+
+    </blockquote>
 <h3 id="42-边界测试清单">4.2 边界测试清单
 </h3><p>二分查找的错误集中于边界，且往往能够通过题目示例。建议至少覆盖以下输入：</p>
 <ul>
@@ -1085,9 +1079,11 @@
 </span></span></code></pre></td></tr></table>
 </div>
 </div><p>由于二分过程很少探测到下标 <code>n-1</code>，该实现在多数输入下仍能得到正确结果，因此不易察觉。仅当最小值恰好位于末尾（如 <code>[2,3,4,0]</code>）或 <code>n = 1</code> 时，所有前驱位置均为 F，<code>l</code> 最终到达 <code>n</code>，旋转点被错误地求为 <code>n</code> 而非 <code>n-1</code>，进而导致后续查找出错。例如 <code>[1]</code>、<code>target = 1</code> 时返回 1（正确结果为 0）。</p>
-<blockquote>
-<p><strong>要点</strong>：当判定条件以数组中的某个元素作为参照时，须单独检查参照元素自身的判定结果是否与其所在段一致。<code>&gt;</code> 与 <code>&gt;=</code> 的一字之差，直接决定判定条件是否单调。</p>
-</blockquote>
+
+    <blockquote>
+        <p><strong>要点</strong>：当判定条件以数组中的某个元素作为参照时，须单独检查参照元素自身的判定结果是否与其所在段一致。<code>&gt;</code> 与 <code>&gt;=</code> 的一字之差，直接决定判定条件是否单调。</p>
+
+    </blockquote>
 <h3 id="62-二分答案">6.2 二分答案
 </h3><p>若在答案的取值范围上，判定函数 <code>check(x)</code> 呈现&quot;前段全为 F、后段全为 T&quot;的单调性，则可在 <code>[lo, hi)</code> 上应用相同的模板。典型例题为 <a class="link" href="https://leetcode.cn/problems/koko-eating-bananas/"  target="_blank" rel="noopener"
     >875 题（爱吃香蕉的珂珂）</a>。此类问题的值域通常较大，应使用 <code>l + (r - l) / 2</code> 计算中点，必要时采用 <code>long long</code> 类型。</p>
@@ -1101,9 +1097,11 @@
 <li>时间复杂度 O(log n)，空间复杂度 O(1)。</li>
 </ol>
 <h3 id="71-表述示例34-题">7.1 表述示例（34 题）
-</h3><blockquote>
-<p>由于数组有序，判定条件 <code>nums[i] &gt;= target</code> 将数组划分为前段全假、后段全真两部分。我采用左闭右开区间的二分查找求首个为真的位置，作为区间左端点。循环过程中保持 <code>[0,l)</code> 均小于 target、<code>[r,n)</code> 均大于等于 target 这一不变量；由于 <code>mid</code> 严格位于 <code>[l,r)</code> 内，区间每轮至少缩短 1，因此循环必然终止，终止时 <code>l</code> 即为所求。区间右端点通过求 <code>target+1</code> 的下界位置再减 1 得到。返回前先检查是否越界，再检查元素是否相等。时间复杂度 O(log n)，空间复杂度 O(1)。</p>
-</blockquote>
+</h3>
+    <blockquote>
+        <p>由于数组有序，判定条件 <code>nums[i] &gt;= target</code> 将数组划分为前段全假、后段全真两部分。我采用左闭右开区间的二分查找求首个为真的位置，作为区间左端点。循环过程中保持 <code>[0,l)</code> 均小于 target、<code>[r,n)</code> 均大于等于 target 这一不变量；由于 <code>mid</code> 严格位于 <code>[l,r)</code> 内，区间每轮至少缩短 1，因此循环必然终止，终止时 <code>l</code> 即为所求。区间右端点通过求 <code>target+1</code> 的下界位置再减 1 得到。返回前先检查是否越界，再检查元素是否相等。时间复杂度 O(log n)，空间复杂度 O(1)。</p>
+
+    </blockquote>
 <h3 id="72-练习题">7.2 练习题
 </h3><ul>
 <li><a class="link" href="https://leetcode.cn/problems/search-insert-position/"  target="_blank" rel="noopener"
@@ -1116,8 +1114,7 @@
 
 </section>
 
-
-    <footer class="article-footer">
+    <footer class="article-meta article-footer">
     
     <section class="article-tags">
         
@@ -1131,7 +1128,7 @@
 
 
     
-    <section class="article-copyright">
+    <section class="article-copyright inline-meta">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
@@ -1142,7 +1139,7 @@
 
         <span>Licensed under CC BY-NC-SA 4.0</span>
     </section>
-    <section class="article-lastmod">
+    <section class="article-lastmod inline-meta">
         <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
   <path stroke="none" d="M0 0h24v24H0z"/>
   <circle cx="12" cy="12" r="9" />
@@ -1152,7 +1149,7 @@
 
 
         <span>
-            最后更新于 Dec 02, 2026 16:33 &#43;0800
+            最后更新于 12月 02, 2026 16:33 &#43;0800
         </span>
     </section></footer>
 
@@ -1167,14 +1164,15 @@
      
     
         
-    <template id="giscus-client">
+
+        <template id="giscus-client">
     <script src="https://giscus.app/client.js"
             data-repo="Lazarus-glhf/Lazarus-glhf.github.io" data-repo-id="R_kgDOM4flvQ"
             data-category="Announcements" data-category-id="DIC_kwDOM4flvc4DME1T"
             data-mapping="pathname" data-strict="0"
             data-reactions-enabled="1" data-emit-metadata="0"
             data-input-position="bottom" data-lang="zh-CN"
-             crossorigin="anonymous" async></script>
+            data-loading="lazy" crossorigin="anonymous" async></script>
 </template>
 <script>
     (() => {
@@ -1190,14 +1188,14 @@
 
         
         const frameWindow = () => document.querySelector('iframe.giscus-frame')?.contentWindow;
-        function syncTheme() {
+        const syncTheme = () => {
             frameWindow()?.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, 'https://giscus.app');
-        }
+        };
         window.addEventListener('onColorSchemeChange', syncTheme);
         window.addEventListener('message', function onReady(event) {
             if (event.origin === 'https://giscus.app' && event.data?.giscus?.resizeHeight &&
                 event.source === frameWindow()) {
-                if (client.dataset.theme !== currentTheme()) syncTheme();
+                syncTheme();
                 window.removeEventListener('message', onReady);
             }
         });
@@ -1207,130 +1205,96 @@
     
 
     <footer class="site-footer">
-    
     <section class="running-time">
         本博客已稳定运行 <span id="runningdays" class="running-days"></span>
     </section>
     <section class="copyright">
-        &copy; 
+        &copy;
         
-            2024 - 
+            2024 -
         
         2026 Lazarus
     </section>
+
     <section class="powerby">
         使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
-        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="3.29.0">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
     </section>
 </footer>
 
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe-lightbox.esm.min.js")).default;
+        const styleHref = "https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.esm.min.js")
+        });
+        lightbox.init();
+    }
+</script>
 
     
-<div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
-
-    
-    <div class="pswp__bg"></div>
-
-    
-    <div class="pswp__scroll-wrap">
-
-        
-        <div class="pswp__container">
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-            <div class="pswp__item"></div>
-        </div>
-
-        
-        <div class="pswp__ui pswp__ui--hidden">
-
-            <div class="pswp__top-bar">
-
-                
-
-                <div class="pswp__counter"></div>
-
-                <button class="pswp__button pswp__button--close" title="Close (Esc)"></button>
-
-                <button class="pswp__button pswp__button--share" title="Share"></button>
-
-                <button class="pswp__button pswp__button--fs" title="Toggle fullscreen"></button>
-
-                <button class="pswp__button pswp__button--zoom" title="Zoom in/out"></button>
-
-                
-                
-                <div class="pswp__preloader">
-                    <div class="pswp__preloader__icn">
-                        <div class="pswp__preloader__cut">
-                            <div class="pswp__preloader__donut"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
-                <div class="pswp__share-tooltip"></div>
-            </div>
-
-            <button class="pswp__button pswp__button--arrow--left" title="Previous (arrow left)">
-            </button>
-
-            <button class="pswp__button pswp__button--arrow--right" title="Next (arrow right)">
-            </button>
-
-            <div class="pswp__caption">
-                <div class="pswp__caption__center"></div>
-            </div>
-
-        </div>
-
-    </div>
-
-</div><script 
-                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.js"integrity="sha256-ePwmChbbvXbsO02lbM3HoHbSHTHFAeChekF1xKJdleo="crossorigin="anonymous"
-                defer
-                >
-            </script><script 
-                src="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe-ui-default.min.js"integrity="sha256-UKkzOn/w1mBxRmLLGrSeyB4e1xbrp4xylgAWb3M42pU="crossorigin="anonymous"
-                defer
-                >
-            </script><link 
-                rel="stylesheet" 
-                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/default-skin/default-skin.min.css"crossorigin="anonymous"
-            ><link 
-                rel="stylesheet" 
-                href="https://cdn.jsdelivr.net/npm/photoswipe@4.1.3/dist/photoswipe.min.css"crossorigin="anonymous"
-            >
 
             </main>
         </div>
-        <script 
-                src="https://cdn.jsdelivr.net/npm/node-vibrant@3.1.6/dist/vibrant.min.js"integrity="sha256-awcR2jno4kI5X0zL8ex0vi2z&#43;KMkF24hUW8WePSA9HM="crossorigin="anonymous"
-                
-                >
-            </script><script type="text/javascript" src="/ts/main.de8ed22de9e9054d6edd078d9dda42f59ff6c65530449be92aafc7348e3dec8e.js" defer></script><script type="text/javascript" src="/ts/custom.bd159c49130eafec5f182a5a80f881a431bc4d45c408c1270857dc6553871567.js" defer></script>
+        
+<script type="text/javascript" src="/ts/main.f856840516f7c2ad1769a8f5937e3d08d6cb386e2cd2dd025ae696e0ff207958.js" defer></script><script type="text/javascript" src="/ts/custom.2b003a7daff421dd2278838990bd10df5ab6aeb50a57702ffe0020c3d19ade89.js" defer></script>
 <script>
-    (function(){var w=window;if(w.ChannelIO){return w.console.error("ChannelIO script included twice.");}var ch=function(){ch.c(arguments);};ch.q=[];ch.c=function(args){ch.q.push(args);};w.ChannelIO=ch;function l(){if(w.ChannelIOInitialized){return;}w.ChannelIOInitialized=true;var s=document.createElement("script");s.type="text/javascript";s.async=true;s.src="https://cdn.channel.io/plugin/ch-plugin-web.js";var x=document.getElementsByTagName("script")[0];if(x.parentNode){x.parentNode.insertBefore(s,x);}}if(document.readyState==="complete"){l();}else{w.addEventListener("DOMContentLoaded",l);w.addEventListener("load",l);}})();
-  
-    ChannelIO('boot', {
-      "pluginKey": "6916cfa7-b953-4dbd-a21f-ff71e9e1b515"
-    });
-</script>
+    (() => {
+        const startedAt = new Date('2024-12-19T00:00:00');
+        const target = document.getElementById('runningdays');
+        if (target) {
+            const elapsed = Date.now() - startedAt.getTime();
+            const days = Math.floor(elapsed / 86400000);
+            const hours = Math.floor((elapsed % 86400000) / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            target.textContent = `${days}天${hours}小时${minutes}分钟`;
+        }
 
-  
-<script>
-  let s1 = '2024-12-19'; 
-  s1 = new Date(s1.replace(/-/g, "/"));
-  let s2 = new Date();
-  let timeDifference = s2.getTime() - s1.getTime();
+        const windowRef = window;
+        if (windowRef.ChannelIO) return;
 
-  let days = Math.floor(timeDifference / (1000 * 60 * 60 * 24));
-  let hours = Math.floor((timeDifference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-  let minutes = Math.floor((timeDifference % (1000 * 60 * 60)) / (1000 * 60));
+        const channel = (...args) => channel.c(args);
+        channel.q = [];
+        channel.c = (args) => channel.q.push(args);
+        windowRef.ChannelIO = channel;
 
-  let result = days + "天" + hours + "小时" + minutes + "分钟";
-  document.getElementById('runningdays').innerHTML = result;
+        const loadChannel = () => {
+            if (windowRef.ChannelIOInitialized) return;
+            windowRef.ChannelIOInitialized = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://cdn.channel.io/plugin/ch-plugin-web.js';
+            document.head.append(script);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadChannel, { once: true });
+        } else {
+            loadChannel();
+        }
+
+        channel('boot', { pluginKey: '6916cfa7-b953-4dbd-a21f-ff71e9e1b515' });
+    })();
 </script>
 
     </body>
