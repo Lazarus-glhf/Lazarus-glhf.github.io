@@ -1,0 +1,2027 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="用数组实现二叉堆的上浮、下沉和线性建堆，再用 std::priority_queue 求数组中的第 k 大元素。">
+<title>堆与优先队列：从完全二叉树到 std::priority_queue</title>
+
+
+<link rel="canonical" href="https://lazarus-glhf.github.io/p/heap-priority-queue/">
+<link rel="stylesheet" href="/font/lxgw-wenkai/1.501.0/regular.css">
+<style>
+    @font-face {
+        font-family: 'JetBrains Mono';
+        src: url(/font/JetBrainsMono/JetBrainsMono.woff2) format('woff2');
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: 'JetBrains Mono';
+        src: url(/font/JetBrainsMono/JetBrainsMono-Italic.woff2) format('woff2');
+        font-weight: 100 800;
+        font-style: italic;
+        font-display: swap;
+    }
+</style>
+
+<link rel="stylesheet" href="/scss/style.min.428cf01a6f2ee7833887093903f38168c991fa55b9a0fb8dfeeea36283ddcd5e.css">
+<link rel="stylesheet" href="/css/site-gradient.min.7dbf187d63dcb0c822949eab28a69c95ed7c170fbcdd5f9fbfd1c765e098b0b7.css"><meta property='og:title' content="堆与优先队列：从完全二叉树到 std::priority_queue">
+<meta property='og:description' content="用数组实现二叉堆的上浮、下沉和线性建堆，再用 std::priority_queue 求数组中的第 k 大元素。">
+<meta property='og:url' content='https://lazarus-glhf.github.io/p/heap-priority-queue/'>
+<meta property='og:site_name' content='Lazarus&#39;s Blog'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='堆' /><meta property='article:tag' content='优先队列' /><meta property='article:tag' content='C&#43;&#43;' /><meta property='article:tag' content='LeetCode' /><meta property='article:published_time' content='2026-12-03T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-03T17:28:57&#43;08:00'/><meta property='og:image' content='https://lazarus-glhf.github.io/p/heap-priority-queue/cover.svg' />
+<meta name="twitter:title" content="堆与优先队列：从完全二叉树到 std::priority_queue">
+<meta name="twitter:description" content="用数组实现二叉堆的上浮、下沉和线性建堆，再用 std::priority_queue 求数组中的第 k 大元素。"><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://lazarus-glhf.github.io/p/heap-priority-queue/cover.svg' />
+    <link rel="shortcut icon" href="/blog-avatar-32.png" />
+
+<script defer src="https://cloud.umami.is/script.js" data-website-id="89c9cc18-3cbe-43d9-89a0-bfd85e1b4fd3"></script>
+
+
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-controls="main-menu" aria-expanded="false" aria-label="切换菜单">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/">
+                    <img src="/img/avatar.jpg"
+                        width="130"
+                        height="130"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🤨</span>
+                
+            </figure>
+        
+
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">Lazarus&#39;s Blog</a></h1>
+            <h2 class="site-description">Do it, then do it right, then do it better.</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a
+                        href='https://space.bilibili.com/3546379821517316'
+                        rel="me"
+                        title="Bilibili"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734776558704" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2182" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M983.76013808 897.73514288l-0.03535825-612.89840292 0.03425328-2.19441997c0.07734613-5.83631735 0.20220486-18.79179274-7.33020244-26.4468489-3.29162995-3.32477828-9.13678686-10.46714017-18.41058686-10.46714016H627.63870478l137.07942653-194.80394211c8.17659001-11.79086377 5.22307312-26.39160166-6.57884012-34.56156199-11.79638851-8.16333067-27.98935155-7.61196332-36.15599706 4.18774l-157.54742024 225.17665915H511.95321548c-1.4839406 0-3.0850053 0.70053486-4.90484904-0.26408176L229.30396814 99.25024564c-12.66045518-6.73574226-28.3970761-1.13809293-35.14828757 11.5334117-6.73795214 12.67039967-1.93917777 25.61261572 10.74116639 32.3583025l197.99502212 102.58637109H80.57621569c-17.8713739 0-35.35712211 20.94422482-35.35712212 38.85427178v610.71061261c0 17.90783706 17.48574825 34.50741973 35.35712212 34.50741972h68.80158512c3.4164887 18.09015293 15.11564207 45.18118451 25.5496339 56.02621573 14.5289165 15.11564207 33.72180412 23.12207062 51.32136161 23.12207062h0.03867308c20.13540537 0 41.39232951-8.96994021 56.87149834-25.55294875 9.97764969-10.67818458 21.37183836-35.50518468 25.42919492-53.59644254h412.52001534c3.40764913 18.09125786 15.11564207 45.18339441 25.53968939 56.02732067 14.53886099 15.11564207 33.73064368 23.12207062 51.32246658 23.12207062h0.06740161c20.11551635 0 41.36360094-8.96994021 56.84276978-25.55294875 9.97764969-10.67818458 21.37073342-35.50518468 25.4358246-53.59644254h77.7030188c9.27269504 0 15.11785195-4.96783091 18.41058685-8.29371412 7.53240731-7.64842648 7.40754857-17.92441124 7.33020247-23.7706731zM254.66686639 954.91050099c-9.71135806 10.3864792-21.01936105 11.07375474-28.37055744 11.07375473h-0.00883955c-5.55787132 0-15.20182774-0.89942489-23.26460847-9.27600987-5.53135264-5.7457119-11.66379516-20.12325099-14.35765008-26.90540093h80.13058208c-3.18224043 6.78435982-8.96110066 19.57630342-14.12892654 25.10765607z m571.73037721-0.00110494c-9.712463 10.38868908-21.01936105 11.07375474-28.35950802 11.07375471h-0.02872855c-5.55787132 0-15.19298821-0.89942489-23.26902825-9.27600987-5.52030319-5.7457119-11.65164076-20.12214602-14.33444623-26.9054009h80.11842769c-3.18003054 6.78325487-8.96883529 19.57630342-14.12671664 25.10765606z m115.46560528-66.94417329h-75.48208016c-1.2662665 0-2.59109508-0.40219985-3.93139287-0.40219982-1.3723412 0-2.71263898 0.40219985-4.00873899 0.40219982H743.07668645c-0.92373367 0-1.82536848-0.35468722-2.77783071-0.39115037-1.5612867-0.04640767-3.06732619 0.3911504-4.51369867 0.39115037H81.40271425V287.56374321h860.46013463v600.40037462z" fill="currentColor" p-id="2183"></path><path d="M878.87879702 386.65627951c1.00770946-4.11149883 3.9247632-14.60957746-2.84191748-23.19941674-4.18884496-5.3545615-9.90582829-9.1820896-17.12885111-9.1820896H178.20470037c-12.97646933 0-35.74495767 11.33231179-35.74495767 32.67210673v415.90667055c0 25.07229782 23.71211102 30.83679377 35.74495767 30.83679377h680.704433c6.7291126 0 13.01182754-1.33145824 17.170839-6.3777402 7.15009649-8.67381507 2.83307795-18.25589461 1.7391828-23.81155604-0.12485874-0.72594859-2.66402142-0.86075184-2.66733625-0.86075184v0.10607469-0.10607469l2.23972269-414.56747767 1.48725541-1.41653897z m-45.56349532 404.06718916H191.11376807l0.05524725-400.26617978H833.3153017v400.26617978z" fill="currentColor" p-id="2184"></path><path d="M374.36219961 491.14868l-130.74809401 62.53102458c-9.71798771 4.64518708-13.81180745 16.28025368-9.17766982 25.98608699 3.3424574 7.0020339 10.33123198 11.09585363 17.59071798 11.09585364a19.41387655 19.41387655 0 0 0 8.39978881-1.92039372l130.74588412-62.52881466c9.72019762-4.64850191 13.8228569-16.28246356 9.17656486-25.99161172-4.65181675-9.71467288-16.29572289-13.8526904-25.98719194-9.17214511zM782.75635183 565.1943322l-144.548852-88.51711154c-9.15778082-5.61643337-21.17405329-2.74468237-26.80927074 6.44624675-5.61753832 9.17545992-2.74136754 21.17736812 6.45508634 26.79711634l144.55216685 88.52263628a19.40835181 19.40835181 0 0 0 10.14560127 2.86622627c6.57994507 0 12.97646933-3.30378435 16.65924967-9.31247304 5.61753832-9.1820896 2.73363293-21.18178789-6.45287644-26.80264106zM646.64154193 627.29442835c-10.77762958 0-19.48790783 8.72685241-19.48790783 19.4890128 0 30.35282803-19.50558696 64.15639807-47.47394457 64.15639805-20.05805925 0-38.11727372-25.13196483-44.75467591-47.58885879-1.73034322-5.8694657-2.73031809-11.55993035-2.73031809-16.56753926 0-10.07709471-7.67384022-18.26915394-17.48022351-19.28680793-9.82295745 1.01765398-17.49679768 9.21192309-17.49679764 19.28680793 0 5.84184208-0.74362772 11.78754894-2.09387002 17.60950201-5.7335575 24.48115246-22.79169219 46.54800098-45.38338937 46.54800098-25.29439168 0-47.4772594-39.98131525-47.4772594-64.15639805 0-10.76216036-8.72906232-19.48790783-19.49564243-19.48790784-10.7555307 0-19.48790783 8.72574747-19.48790784 19.48790784 0 41.06084612 34.48200599 103.1388434 86.46191459 103.13884339 28.65342326 0 51.37771381-15.48358861 66.35413287-37.44325751 15.16204973 21.26244884 37.0786258 37.44325751 63.58293182 37.44325751 53.39644758 0 86.45859978-53.5356706 86.45859976-103.13884339 0-10.76216036-8.72022275-19.48901276-19.49564243-19.48901277z" fill="currentColor" p-id="2185"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a
+                        href='https://github.com/Lazarus-glhf'
+                        rel="me"
+                        title="GitHub"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>主页</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/about/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/links/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+
+                
+                    <li>
+                        <button type="button" id="dark-mode-toggle" aria-pressed="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                            <span>暗色模式</span>
+                        </button>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">目录</h2>
+
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents" aria-label="目录">
+                
+  <ul>
+    <li><a href="#1-优先队列与堆">1. 优先队列与堆</a></li>
+    <li><a href="#2-前置知识完全二叉树与数组存储">2. 前置知识：完全二叉树与数组存储</a>
+      <ul>
+        <li><a href="#21-二叉树的指针表示">2.1 二叉树的指针表示</a></li>
+        <li><a href="#22-完全二叉树">2.2 完全二叉树</a></li>
+        <li><a href="#23-用数组存储完全二叉树">2.3 用数组存储完全二叉树</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-堆的定义">3. 堆的定义</a></li>
+    <li><a href="#4-插入上浮sift-up">4. 插入：上浮（sift up）</a></li>
+    <li><a href="#5-删除堆顶下沉sift-down">5. 删除堆顶：下沉（sift down）</a></li>
+    <li><a href="#6-建堆">6. 建堆</a>
+      <ul>
+        <li><a href="#61-逐个插入on-log-n">6.1 逐个插入：O(n log n)</a></li>
+        <li><a href="#62-自底向上on">6.2 自底向上：O(n)</a></li>
+      </ul>
+    </li>
+    <li><a href="#7-完整实现">7. 完整实现</a></li>
+    <li><a href="#8-c-标准库中的堆">8. C++ 标准库中的堆</a>
+      <ul>
+        <li><a href="#81-algorithm-中的堆算法">8.1 <code>&lt;algorithm&gt;</code> 中的堆算法</a></li>
+        <li><a href="#82-stdpriority_queue">8.2 <code>std::priority_queue</code></a></li>
+        <li><a href="#83-自定义比较器">8.3 自定义比较器</a></li>
+        <li><a href="#84-libstdc-中的实现">8.4 libstdc++ 中的实现</a></li>
+      </ul>
+    </li>
+    <li><a href="#9-复杂度汇总">9. 复杂度汇总</a></li>
+    <li><a href="#10-应用top-k-问题">10. 应用：Top-K 问题</a>
+      <ul>
+        <li><a href="#101-问题">10.1 问题</a></li>
+        <li><a href="#102-思路大小为-k-的小顶堆">10.2 思路：大小为 k 的小顶堆</a></li>
+        <li><a href="#103-实现">10.3 实现</a></li>
+        <li><a href="#104-正确性与复杂度">10.4 正确性与复杂度</a></li>
+        <li><a href="#105-k-接近-n-时的优化">10.5 k 接近 n 时的优化</a></li>
+        <li><a href="#106-其他典型应用">10.6 其他典型应用</a></li>
+      </ul>
+    </li>
+    <li><a href="#11-常见误区">11. 常见误区</a></li>
+  </ul>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/p/heap-priority-queue/">
+            <img alt="Featured image of post 堆与优先队列：从完全二叉树到 std::priority_queue" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/p/heap-priority-queue/cover.svg">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/categories/%E7%AE%97%E6%B3%95/" style="background-color: hsl(345, 60%, 84%); color: hsl(345, 60%, 15%);">
+                算法
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/heap-priority-queue/">堆与优先队列：从完全二叉树到 std::priority_queue</a>
+        </h2>
+
+        
+        <h3 class="article-subtitle">用数组实现二叉堆的上浮、下沉和线性建堆，再用 std::priority_queue 求数组中的第 k 大元素。</h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-03T00:00:00Z'>12月 03, 2026</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">阅读时长: 14 分钟</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-lastmod" datetime='2026-12-03T17:28:57&#43;08:00'>
+                        12月 03, 2026 17:28 &#43;0800
+                    </time>
+                
+
+                
+                    <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734693019775" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1619" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M935.393882 172.092235l-84.510117-84.570353c-34.032941-34.093176-93.665882-34.093176-127.819294 0l-545.551059 545.611294-103.725177 318.524236 316.114824-106.315294 545.430588-545.490824a90.352941 90.352941 0 0 0 0.060235-127.759059zM186.368 800.768l38.851765-119.205647 116.495059 116.555294-118.241883 39.755294-37.104941-37.104941z m75.956706-167.213176l330.87247-330.872471 127.156706 127.096471-330.932706 330.932705-127.09647-127.156705z m373.458823-373.519059l43.91153-43.91153 127.156706 127.096471-43.91153 43.911529-127.156706-127.09647z m257.024-2.770824l-43.369411 43.369412-127.156706-127.096471 43.369412-43.429647a30.840471 30.840471 0 0 1 42.586352 0l84.510118 84.570353a30.117647 30.117647 0 0 1 0.060235 42.586353z" p-id="1620" fill="#8a8a8a"></path></svg>
+                    <span class="article-words">6870 字</span>
+                
+            </div>
+        
+
+        
+
+        
+    </footer>
+    
+</div>
+</header>
+
+    
+    <aside class="article-toc mobile-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>目录</span>
+                </div>
+            </summary>
+            <nav class="toc-nav" aria-label="目录">
+                
+  <ul>
+    <li><a href="#1-优先队列与堆">1. 优先队列与堆</a></li>
+    <li><a href="#2-前置知识完全二叉树与数组存储">2. 前置知识：完全二叉树与数组存储</a>
+      <ul>
+        <li><a href="#21-二叉树的指针表示">2.1 二叉树的指针表示</a></li>
+        <li><a href="#22-完全二叉树">2.2 完全二叉树</a></li>
+        <li><a href="#23-用数组存储完全二叉树">2.3 用数组存储完全二叉树</a></li>
+      </ul>
+    </li>
+    <li><a href="#3-堆的定义">3. 堆的定义</a></li>
+    <li><a href="#4-插入上浮sift-up">4. 插入：上浮（sift up）</a></li>
+    <li><a href="#5-删除堆顶下沉sift-down">5. 删除堆顶：下沉（sift down）</a></li>
+    <li><a href="#6-建堆">6. 建堆</a>
+      <ul>
+        <li><a href="#61-逐个插入on-log-n">6.1 逐个插入：O(n log n)</a></li>
+        <li><a href="#62-自底向上on">6.2 自底向上：O(n)</a></li>
+      </ul>
+    </li>
+    <li><a href="#7-完整实现">7. 完整实现</a></li>
+    <li><a href="#8-c-标准库中的堆">8. C++ 标准库中的堆</a>
+      <ul>
+        <li><a href="#81-algorithm-中的堆算法">8.1 <code>&lt;algorithm&gt;</code> 中的堆算法</a></li>
+        <li><a href="#82-stdpriority_queue">8.2 <code>std::priority_queue</code></a></li>
+        <li><a href="#83-自定义比较器">8.3 自定义比较器</a></li>
+        <li><a href="#84-libstdc-中的实现">8.4 libstdc++ 中的实现</a></li>
+      </ul>
+    </li>
+    <li><a href="#9-复杂度汇总">9. 复杂度汇总</a></li>
+    <li><a href="#10-应用top-k-问题">10. 应用：Top-K 问题</a>
+      <ul>
+        <li><a href="#101-问题">10.1 问题</a></li>
+        <li><a href="#102-思路大小为-k-的小顶堆">10.2 思路：大小为 k 的小顶堆</a></li>
+        <li><a href="#103-实现">10.3 实现</a></li>
+        <li><a href="#104-正确性与复杂度">10.4 正确性与复杂度</a></li>
+        <li><a href="#105-k-接近-n-时的优化">10.5 k 接近 n 时的优化</a></li>
+        <li><a href="#106-其他典型应用">10.6 其他典型应用</a></li>
+      </ul>
+    </li>
+    <li><a href="#11-常见误区">11. 常见误区</a></li>
+  </ul>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    
+    <blockquote>
+        <p>本文从完全二叉树的数组存储讲起，依次介绍堆的定义、插入与删除（上浮、下沉）、自底向上建堆，再对应到 C++ 标准库中的堆算法和 <code>std::priority_queue</code>，最后以 Top-K 问题（LeetCode 215）为例说明堆的典型应用。</p>
+
+    </blockquote>
+<hr>
+<h2 id="1-优先队列与堆">1. 优先队列与堆
+</h2><p><strong>优先队列</strong>是一种抽象数据类型。它只规定三个操作：</p>
+<ul>
+<li>插入一个元素</li>
+<li>查看优先级最高的元素</li>
+<li>删除优先级最高的元素</li>
+</ul>
+<p><strong>堆</strong>是实现优先队列最常用的数据结构。两者的关系类似&quot;栈&quot;与&quot;用数组实现的栈&quot;：一个是接口，一个是实现。</p>
+
+    <blockquote>
+        <p>这里的&quot;堆&quot;是一种数据结构，与内存管理中的&quot;堆内存&quot;（<code>new</code>/<code>malloc</code> 分配的区域）没有关系。</p>
+
+    </blockquote>
+<p>为什么需要堆？可以比较几种实现方式（以&quot;优先级最高 = 值最大&quot;为例）：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>实现方式</th>
+					<th>插入</th>
+					<th>查看最大值</th>
+					<th>删除最大值</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>无序数组</td>
+					<td>O(1)（均摊）</td>
+					<td>O(n)</td>
+					<td>O(n)</td>
+			</tr>
+			<tr>
+					<td>有序数组（升序）</td>
+					<td>O(n)，需要移动元素</td>
+					<td>O(1)，在末尾</td>
+					<td>O(1)，<code>pop_back</code></td>
+			</tr>
+			<tr>
+					<td>二叉堆</td>
+					<td>O(log n)</td>
+					<td>O(1)</td>
+					<td>O(log n)</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>无序数组插入快但查找慢，有序数组查找快但插入慢。堆在两者之间取得平衡，适合插入和删除交替进行的场景。</p>
+<hr>
+<h2 id="2-前置知识完全二叉树与数组存储">2. 前置知识：完全二叉树与数组存储
+</h2><h3 id="21-二叉树的指针表示">2.1 二叉树的指针表示
+</h3><p>C++ 标准库中没有&quot;二叉树&quot;容器。二叉树通常由&quot;节点 + 指针&quot;自行搭建，结构与单链表相似，只是把一个 <code>next</code> 指针换成了 <code>left</code> 和 <code>right</code> 两个指针：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span><span class="lnt">9
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="k">struct</span> <span class="nc">TreeNode</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">val</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">TreeNode</span><span class="o">*</span> <span class="n">left</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">TreeNode</span><span class="o">*</span> <span class="n">right</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">TreeNode</span><span class="p">(</span><span class="kt">int</span> <span class="n">x</span><span class="p">)</span> <span class="o">:</span> <span class="nf">val</span><span class="p">(</span><span class="n">x</span><span class="p">),</span> <span class="nf">left</span><span class="p">(</span><span class="k">nullptr</span><span class="p">),</span> <span class="nf">right</span><span class="p">(</span><span class="k">nullptr</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>指针表示能存放任意形状的树，但有两个不便之处：</p>
+<ul>
+<li>节点中没有指向父节点的指针，无法从子节点回到父节点。</li>
+<li>要在&quot;最后一个位置&quot;添加节点，必须先遍历找到这个位置。</li>
+</ul>
+<p>对于堆来说，这两点都是频繁使用的操作。</p>
+<h3 id="22-完全二叉树">2.2 完全二叉树
+</h3><p><strong>完全二叉树</strong>指的是从上到下逐层填充、每层从左到右填充、中间不留空位的二叉树。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">  完全二叉树                非完全二叉树（4 的右侧为空，却先填了 6）
+</span></span><span class="line"><span class="cl">       1                         1
+</span></span><span class="line"><span class="cl">     /   \                     /   \
+</span></span><span class="line"><span class="cl">    2     3                   2     3
+</span></span><span class="line"><span class="cl">   / \   /                   /     /
+</span></span><span class="line"><span class="cl">  4   5 6                   4     6
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>n 个节点的完全二叉树，高度为 ⌊log₂n⌋（只有根节点时高度为 0）。</p>
+<h3 id="23-用数组存储完全二叉树">2.3 用数组存储完全二叉树
+</h3><p>把完全二叉树按层、从左到右依次写入数组，就得到 <code>[1, 2, 3, 4, 5, 6]</code>。由于中间没有空位，父子关系可以直接用下标计算（下标从 0 开始）：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>关系</th>
+					<th>下标</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>左孩子</td>
+					<td><code>2*i + 1</code></td>
+			</tr>
+			<tr>
+					<td>右孩子</td>
+					<td><code>2*i + 2</code></td>
+			</tr>
+			<tr>
+					<td>父节点</td>
+					<td><code>(i - 1) / 2</code></td>
+			</tr>
+			<tr>
+					<td>最后一个非叶子节点</td>
+					<td><code>n/2 - 1</code></td>
+			</tr>
+	</tbody>
+</table></div>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">数组: [1, 2, 3, 4, 5, 6]
+</span></span><span class="line"><span class="cl">下标:  0  1  2  3  4  5
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">              1 (0)
+</span></span><span class="line"><span class="cl">            /      \
+</span></span><span class="line"><span class="cl">        2 (1)       3 (2)
+</span></span><span class="line"><span class="cl">        /   \       /
+</span></span><span class="line"><span class="cl">     4 (3) 5 (4)  6 (5)
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>例如下标 1 的左右孩子分别是下标 3、4，下标 5 的父节点是下标 <code>(5-1)/2 = 2</code>。</p>
+
+    <blockquote>
+        <p>不少教材从下标 1 开始存储，公式变为：左孩子 <code>2i</code>、右孩子 <code>2i+1</code>、父节点 <code>i/2</code>。两套公式本质相同，使用时不要混用。</p>
+
+    </blockquote>
+<p>两种存储方式的对比：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>指针表示</th>
+					<th>数组表示（仅限完全二叉树）</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>找孩子</td>
+					<td><code>node-&gt;left</code>、<code>node-&gt;right</code></td>
+					<td><code>a[2*i+1]</code>、<code>a[2*i+2]</code></td>
+			</tr>
+			<tr>
+					<td>找父节点</td>
+					<td>无法直接找到</td>
+					<td><code>a[(i-1)/2]</code>，O(1)</td>
+			</tr>
+			<tr>
+					<td>在末尾加节点</td>
+					<td>需要先找到位置</td>
+					<td><code>push_back</code>，均摊 O(1)</td>
+			</tr>
+			<tr>
+					<td>删除末尾节点</td>
+					<td>需要先找到位置</td>
+					<td><code>pop_back</code>，O(1)</td>
+			</tr>
+			<tr>
+					<td>适用范围</td>
+					<td>任意形状的树</td>
+					<td>仅完全二叉树，否则数组中会出现空洞</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>需要注意：数组表示依靠<strong>下标</strong>计算父子关系。如果只知道某个元素的<strong>值</strong>，必须先线性扫描找到其下标，代价是 O(n)。这也是 <code>std::priority_queue</code> 不提供按值查找、删除接口的原因之一。</p>
+<hr>
+<h2 id="3-堆的定义">3. 堆的定义
+</h2><p>堆是满足以下两个条件的二叉树：</p>
+<ol>
+<li><strong>结构条件</strong>：是一棵完全二叉树（因此可以用数组存储）。</li>
+<li><strong>堆序条件</strong>：
+<ul>
+<li><strong>大顶堆</strong>：每个父节点都 ≥ 它的孩子。</li>
+<li><strong>小顶堆</strong>：每个父节点都 ≤ 它的孩子。</li>
+</ul>
+</li>
+</ol>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">大顶堆 [6, 5, 4, 2, 3, 1]
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">          6            6 ≥ 5、6 ≥ 4  ✓
+</span></span><span class="line"><span class="cl">        /   \
+</span></span><span class="line"><span class="cl">       5     4         5 ≥ 2、5 ≥ 3  ✓
+</span></span><span class="line"><span class="cl">      / \   /
+</span></span><span class="line"><span class="cl">     2   3 1           4 ≥ 1        ✓
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>堆序条件<strong>能保证</strong>的：大顶堆的根是全部元素中的最大值（小顶堆则为最小值）。</p>
+<p>堆序条件<strong>不保证</strong>的：</p>
+<ul>
+<li>兄弟节点之间的大小关系。上图中 2 和 3 是兄弟，左侧反而更小。</li>
+<li>整个数组有序。<code>[6,5,4,2,3,1]</code> 不是降序数组，但它是合法的大顶堆。</li>
+</ul>
+<p>堆只约束父子之间的关系，比&quot;完全有序&quot;弱得多，因此维护成本也低得多。这正是堆比排序高效的根本原因。</p>
+<p>堆序条件要求<strong>每一对</strong>父子都满足。例如 <code>[9, 4, 8, 5, 1, 7]</code>：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">          9
+</span></span><span class="line"><span class="cl">        /   \
+</span></span><span class="line"><span class="cl">       4     8
+</span></span><span class="line"><span class="cl">      / \   /
+</span></span><span class="line"><span class="cl">    [5]  1 7
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>只有 4 和它的孩子 5 这一对违反了规则（4 &lt; 5），这个数组就已经不是大顶堆。</p>
+<p>下文均以大顶堆为例，小顶堆只需把所有比较方向反过来。</p>
+<hr>
+<h2 id="4-插入上浮sift-up">4. 插入：上浮（sift up）
+</h2><p>插入分两步：</p>
+<ol>
+<li><strong>把新元素放到数组末尾</strong>，保证结构条件仍然成立。</li>
+<li><strong>上浮</strong>：新元素可能比父节点大，违反堆序。此时与父节点交换，然后继续和新的父节点比较，直到不再比父节点大，或者到达根。</li>
+</ol>
+<p>示例：向大顶堆 <code>[5,3,4,2,1]</code> 插入 6。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">① 放到末尾，下标 5              ② 6 &gt; 父 4，交换             ③ 6 &gt; 父 5，交换
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">       5                            5                            6
+</span></span><span class="line"><span class="cl">     /   \                        /   \                        /   \
+</span></span><span class="line"><span class="cl">    3     4                      3    [6]                     3     5
+</span></span><span class="line"><span class="cl">   / \   /                      / \   /                      / \   /
+</span></span><span class="line"><span class="cl">  2   1 [6]                    2   1 4                      2   1 4
+</span></span></code></pre></td></tr></table>
+</div>
+</div><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>数组状态</th>
+					<th>新元素下标 i</th>
+					<th>父节点 <code>a[(i-1)/2]</code></th>
+					<th>动作</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>[5,3,4,2,1,6]</code></td>
+					<td>5</td>
+					<td><code>a[2]</code> = 4</td>
+					<td>4 &lt; 6，交换</td>
+			</tr>
+			<tr>
+					<td><code>[5,3,6,2,1,4]</code></td>
+					<td>2</td>
+					<td><code>a[0]</code> = 5</td>
+					<td>5 &lt; 6，交换</td>
+			</tr>
+			<tr>
+					<td><code>[6,3,5,2,1,4]</code></td>
+					<td>0</td>
+					<td>已是根</td>
+					<td>结束</td>
+			</tr>
+	</tbody>
+</table></div>
+<p><strong>为什么上浮只需和父节点比较，不必理会兄弟节点？</strong> 交换前，原父节点 ≥ 兄弟节点（堆序成立）；新元素比原父节点大，自然也比兄弟节点大。交换后新元素成为父节点，堆序依然成立。</p>
+<p><strong>复杂度</strong>：每交换一次上升一层，最多到达根，因此为 O(log n)。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">siftUp</span><span class="p">(</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">while</span> <span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">int</span> <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">p</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">])</span>            <span class="c1">// 父节点不小于自己，堆序已满足
+</span></span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">swap</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">p</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">        <span class="n">i</span> <span class="o">=</span> <span class="n">p</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">heapPush</span><span class="p">(</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">x</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">a</span><span class="p">.</span><span class="nf">push_back</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">siftUp</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">a</span><span class="p">.</span><span class="nf">size</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><hr>
+<h2 id="5-删除堆顶下沉sift-down">5. 删除堆顶：下沉（sift down）
+</h2><p>直接删除根节点会在树顶留下空洞，破坏结构条件。数组中能以 O(1) 删除、又不留空洞的位置只有最后一个，因此做法是：</p>
+<ol>
+<li><strong>把最后一个元素移到根</strong>，再删除末尾。结构条件仍然成立。</li>
+<li><strong>下沉</strong>：移到根上的元素通常偏小，与<strong>较大的那个孩子</strong>比较，比它小就交换，然后继续向下，直到不小于两个孩子，或者没有孩子。</li>
+</ol>
+<p>示例：对大顶堆 <code>[6,5,4,2,3,1]</code> 删除堆顶。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">① 末尾的 1 移到根              ② 孩子 5、4 中较大的是 5       ③ 孩子 2、3 中较大的是 3
+</span></span><span class="line"><span class="cl">                                 1 &lt; 5，交换                     1 &lt; 3，交换
+</span></span><span class="line"><span class="cl">       [1]                            5                             5
+</span></span><span class="line"><span class="cl">      /   \                         /   \                         /   \
+</span></span><span class="line"><span class="cl">     5     4                      [1]    4                       3     4
+</span></span><span class="line"><span class="cl">    / \                           / \                           / \
+</span></span><span class="line"><span class="cl">   2   3                         2   3                         2  [1]
+</span></span></code></pre></td></tr></table>
+</div>
+</div><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>数组状态</th>
+					<th>当前下标 i</th>
+					<th>孩子 <code>a[2i+1]</code>、<code>a[2i+2]</code></th>
+					<th>动作</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>[1,5,4,2,3]</code></td>
+					<td>0</td>
+					<td>5、4，较大的是 5</td>
+					<td>1 &lt; 5，交换</td>
+			</tr>
+			<tr>
+					<td><code>[5,1,4,2,3]</code></td>
+					<td>1</td>
+					<td>2、3，较大的是 3</td>
+					<td>1 &lt; 3，交换</td>
+			</tr>
+			<tr>
+					<td><code>[5,3,4,2,1]</code></td>
+					<td>4</td>
+					<td>孩子下标越界</td>
+					<td>结束</td>
+			</tr>
+	</tbody>
+</table></div>
+<p><strong>为什么必须与较大的孩子交换？</strong> 如果与较小的孩子 4 交换，得到 <code>[4,5,1,2,3]</code>，新根 4 小于它的孩子 5，堆序再次被破坏。较大的孩子不小于它的兄弟，只有它上移，才能保证新父节点不小于两个孩子。</p>
+<p><strong>复杂度</strong>：每交换一次下降一层，最多到达叶子，因此为 O(log n)。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span><span class="lnt">25
+</span><span class="lnt">26
+</span><span class="lnt">27
+</span><span class="lnt">28
+</span><span class="lnt">29
+</span><span class="lnt">30
+</span><span class="lnt">31
+</span><span class="lnt">32
+</span><span class="lnt">33
+</span><span class="lnt">34
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">siftDown</span><span class="p">(</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">a</span><span class="p">,</span> <span class="kt">int</span> <span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">n</span> <span class="o">=</span> <span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">a</span><span class="p">.</span><span class="nf">size</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="k">while</span> <span class="p">(</span><span class="nb">true</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">int</span> <span class="n">big</span> <span class="o">=</span> <span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">int</span> <span class="n">l</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">int</span> <span class="n">r</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">l</span> <span class="o">&lt;</span> <span class="n">n</span> <span class="o">&amp;&amp;</span> <span class="n">a</span><span class="p">[</span><span class="n">l</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">a</span><span class="p">[</span><span class="n">big</span><span class="p">])</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">big</span> <span class="o">=</span> <span class="n">l</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">r</span> <span class="o">&lt;</span> <span class="n">n</span> <span class="o">&amp;&amp;</span> <span class="n">a</span><span class="p">[</span><span class="n">r</span><span class="p">]</span> <span class="o">&gt;</span> <span class="n">a</span><span class="p">[</span><span class="n">big</span><span class="p">])</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">big</span> <span class="o">=</span> <span class="n">r</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">big</span> <span class="o">==</span> <span class="n">i</span><span class="p">)</span>                <span class="c1">// 不小于两个孩子，堆序已满足
+</span></span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">swap</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">big</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">        <span class="n">i</span> <span class="o">=</span> <span class="n">big</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">heapPop</span><span class="p">(</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">a</span><span class="p">)</span>         <span class="c1">// 调用前须保证 a 非空
+</span></span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">.</span><span class="nf">back</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="n">a</span><span class="p">.</span><span class="nf">pop_back</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">a</span><span class="p">.</span><span class="nf">empty</span><span class="p">())</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">siftDown</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="mi">0</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>插入与删除是一组镜像操作：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>操作</th>
+					<th>结构上的处理</th>
+					<th>恢复堆序</th>
+					<th>方向</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>插入</td>
+					<td>放到末尾</td>
+					<td>上浮</td>
+					<td>自下而上</td>
+			</tr>
+			<tr>
+					<td>删除堆顶</td>
+					<td>末尾移到根</td>
+					<td>下沉</td>
+					<td>自上而下</td>
+			</tr>
+	</tbody>
+</table></div>
+<hr>
+<h2 id="6-建堆">6. 建堆
+</h2><p>给定一个无序数组，如何把它变成堆？</p>
+<h3 id="61-逐个插入on-log-n">6.1 逐个插入：O(n log n)
+</h3><p>从空堆开始逐个执行插入。每次插入为 O(log n)，共 n 次，总计 O(n log n)。</p>
+<h3 id="62-自底向上on">6.2 自底向上：O(n)
+</h3><p>更高效的方法是在原数组上直接调整：</p>
+<ol>
+<li>下标 ≥ <code>n/2</code> 的节点都是叶子。单个叶子本身就是合法的堆，无需处理。</li>
+<li>从最后一个非叶子节点 <code>n/2 - 1</code> 开始，<strong>倒序</strong>对每个节点执行下沉，一直处理到根。</li>
+</ol>
+<p>处理到下标 i 时，它的两棵子树已经是堆，只需让 i 处的元素下沉到合适位置，以 i 为根的子树就成为堆。</p>
+<p>示例：将 <code>[3,2,1,5,6,4]</code> 建成大顶堆（n = 6，从下标 2 开始）。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>处理下标</th>
+					<th>处理前</th>
+					<th>下沉过程</th>
+					<th>处理后</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>2（值 1）</td>
+					<td><code>[3,2,1,5,6,4]</code></td>
+					<td>孩子只有 4，1 &lt; 4，交换</td>
+					<td><code>[3,2,4,5,6,1]</code></td>
+			</tr>
+			<tr>
+					<td>1（值 2）</td>
+					<td><code>[3,2,4,5,6,1]</code></td>
+					<td>孩子 5、6，与 6 交换</td>
+					<td><code>[3,6,4,5,2,1]</code></td>
+			</tr>
+			<tr>
+					<td>0（值 3）</td>
+					<td><code>[3,6,4,5,2,1]</code></td>
+					<td>孩子 6、4，与 6 交换；再看孩子 5、2，与 5 交换</td>
+					<td><code>[6,5,4,3,2,1]</code></td>
+			</tr>
+	</tbody>
+</table></div>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">buildHeap</span><span class="p">(</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">a</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">a</span><span class="p">.</span><span class="nf">size</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">;</span> <span class="o">--</span><span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">siftDown</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">i</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><strong>为什么是 O(n)？</strong> 下沉的代价取决于节点<strong>距离底部的高度</strong>，而不是深度。完全二叉树中大约一半节点是叶子（高度 0，无需处理），约四分之一的节点高度为 1，约八分之一高度为 2……总代价约为</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">n/4 × 1 + n/8 × 2 + n/16 × 3 + ... = n × Σ h / 2^(h+1) = O(n)
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>C++ 标准规定 <code>std::make_heap</code> 至多进行 3n 次比较。</p>
+<p><strong>为什么不用&quot;从前往后逐个上浮&quot;？</strong> 上浮的代价取决于节点的<strong>深度</strong>，而大部分节点位于底层、深度接近 log n，总代价是 O(n log n)。自底向上建堆让大量节点承担很小的代价，因此更快。</p>
+<hr>
+<h2 id="7-完整实现">7. 完整实现
+</h2><p>下面把上述操作封装为一个类模板，比较方式由模板参数 <code>Compare</code> 决定，其语义与标准库一致。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span><span class="lnt">24
+</span><span class="lnt">25
+</span><span class="lnt">26
+</span><span class="lnt">27
+</span><span class="lnt">28
+</span><span class="lnt">29
+</span><span class="lnt">30
+</span><span class="lnt">31
+</span><span class="lnt">32
+</span><span class="lnt">33
+</span><span class="lnt">34
+</span><span class="lnt">35
+</span><span class="lnt">36
+</span><span class="lnt">37
+</span><span class="lnt">38
+</span><span class="lnt">39
+</span><span class="lnt">40
+</span><span class="lnt">41
+</span><span class="lnt">42
+</span><span class="lnt">43
+</span><span class="lnt">44
+</span><span class="lnt">45
+</span><span class="lnt">46
+</span><span class="lnt">47
+</span><span class="lnt">48
+</span><span class="lnt">49
+</span><span class="lnt">50
+</span><span class="lnt">51
+</span><span class="lnt">52
+</span><span class="lnt">53
+</span><span class="lnt">54
+</span><span class="lnt">55
+</span><span class="lnt">56
+</span><span class="lnt">57
+</span><span class="lnt">58
+</span><span class="lnt">59
+</span><span class="lnt">60
+</span><span class="lnt">61
+</span><span class="lnt">62
+</span><span class="lnt">63
+</span><span class="lnt">64
+</span><span class="lnt">65
+</span><span class="lnt">66
+</span><span class="lnt">67
+</span><span class="lnt">68
+</span><span class="lnt">69
+</span><span class="lnt">70
+</span><span class="lnt">71
+</span><span class="lnt">72
+</span><span class="lnt">73
+</span><span class="lnt">74
+</span><span class="lnt">75
+</span><span class="lnt">76
+</span><span class="lnt">77
+</span><span class="lnt">78
+</span><span class="lnt">79
+</span><span class="lnt">80
+</span><span class="lnt">81
+</span><span class="lnt">82
+</span><span class="lnt">83
+</span><span class="lnt">84
+</span><span class="lnt">85
+</span><span class="lnt">86
+</span><span class="lnt">87
+</span><span class="lnt">88
+</span><span class="lnt">89
+</span><span class="lnt">90
+</span><span class="lnt">91
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="k">template</span> <span class="o">&lt;</span><span class="k">class</span> <span class="nc">T</span><span class="p">,</span> <span class="k">class</span> <span class="nc">Compare</span> <span class="o">=</span> <span class="n">less</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&gt;</span>
+</span></span><span class="line"><span class="cl"><span class="k">class</span> <span class="nc">MiniHeap</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl"><span class="k">public</span><span class="o">:</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">MiniHeap</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="nf">MiniHeap</span><span class="p">(</span><span class="k">const</span> <span class="n">vector</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;&amp;</span> <span class="n">data</span><span class="p">)</span> <span class="o">:</span> <span class="nf">a</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>        <span class="c1">// 自底向上建堆，O(n)
+</span></span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">a</span><span class="p">.</span><span class="nf">size</span><span class="p">()</span> <span class="o">/</span> <span class="mi">2</span> <span class="o">-</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">;</span> <span class="o">--</span><span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="nf">siftDown</span><span class="p">(</span><span class="n">i</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">const</span> <span class="n">T</span><span class="o">&amp;</span> <span class="nf">top</span><span class="p">()</span> <span class="k">const</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="nf">size</span><span class="p">()</span> <span class="k">const</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">a</span><span class="p">.</span><span class="nf">size</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">bool</span> <span class="nf">empty</span><span class="p">()</span> <span class="k">const</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">a</span><span class="p">.</span><span class="nf">empty</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">void</span> <span class="nf">push</span><span class="p">(</span><span class="k">const</span> <span class="n">T</span><span class="o">&amp;</span> <span class="n">x</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">a</span><span class="p">.</span><span class="nf">push_back</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">siftUp</span><span class="p">((</span><span class="kt">int</span><span class="p">)</span><span class="n">a</span><span class="p">.</span><span class="nf">size</span><span class="p">()</span> <span class="o">-</span> <span class="mi">1</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">void</span> <span class="nf">pop</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">a</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="n">a</span><span class="p">.</span><span class="nf">back</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="n">a</span><span class="p">.</span><span class="nf">pop_back</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">a</span><span class="p">.</span><span class="nf">empty</span><span class="p">())</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="nf">siftDown</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">private</span><span class="o">:</span>
+</span></span><span class="line"><span class="cl">    <span class="n">vector</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span> <span class="n">a</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">Compare</span> <span class="n">comp</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// comp(x, y) 为真：x 的优先级低于 y，x 应位于 y 的下方
+</span></span></span><span class="line"><span class="cl">    <span class="kt">void</span> <span class="nf">siftUp</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">while</span> <span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="kt">int</span> <span class="n">p</span> <span class="o">=</span> <span class="p">(</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="mi">2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nf">comp</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">p</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]))</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="nf">swap</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">p</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">            <span class="n">i</span> <span class="o">=</span> <span class="n">p</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">void</span> <span class="nf">siftDown</span><span class="p">(</span><span class="kt">int</span> <span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">int</span> <span class="n">n</span> <span class="o">=</span> <span class="p">(</span><span class="kt">int</span><span class="p">)</span><span class="n">a</span><span class="p">.</span><span class="nf">size</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="k">while</span> <span class="p">(</span><span class="nb">true</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="kt">int</span> <span class="n">best</span> <span class="o">=</span> <span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="kt">int</span> <span class="n">l</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="kt">int</span> <span class="n">r</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">i</span> <span class="o">+</span> <span class="mi">2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">l</span> <span class="o">&lt;</span> <span class="n">n</span> <span class="o">&amp;&amp;</span> <span class="nf">comp</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">best</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">l</span><span class="p">]))</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="n">best</span> <span class="o">=</span> <span class="n">l</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">r</span> <span class="o">&lt;</span> <span class="n">n</span> <span class="o">&amp;&amp;</span> <span class="nf">comp</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">best</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">r</span><span class="p">]))</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="n">best</span> <span class="o">=</span> <span class="n">r</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">best</span> <span class="o">==</span> <span class="n">i</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">break</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="nf">swap</span><span class="p">(</span><span class="n">a</span><span class="p">[</span><span class="n">i</span><span class="p">],</span> <span class="n">a</span><span class="p">[</span><span class="n">best</span><span class="p">]);</span>
+</span></span><span class="line"><span class="cl">            <span class="n">i</span> <span class="o">=</span> <span class="n">best</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>用法：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">MiniHeap</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">maxHeap</span><span class="p">;</span>                      <span class="c1">// 大顶堆
+</span></span></span><span class="line"><span class="cl"><span class="n">MiniHeap</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">greater</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span> <span class="n">minHeap</span><span class="p">;</span>        <span class="c1">// 小顶堆
+</span></span></span><span class="line"><span class="cl"><span class="n">MiniHeap</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="nf">built</span><span class="p">({</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">});</span>    <span class="c1">// 建堆，内部数组为 [6,5,4,3,2,1]
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>比较器的含义是理解标准库的关键：<strong><code>comp(父, 子)</code> 为真，说明这对父子位置颠倒，需要交换。</strong></p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>比较器</th>
+					<th><code>comp(父, 子)</code> 为真的条件</th>
+					<th>效果</th>
+					<th>堆顶</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>less&lt;T&gt;</code></td>
+					<td>父 &lt; 子</td>
+					<td>较小者下沉，较大者上浮</td>
+					<td>最大值（大顶堆）</td>
+			</tr>
+			<tr>
+					<td><code>greater&lt;T&gt;</code></td>
+					<td>父 &gt; 子</td>
+					<td>较大者下沉，较小者上浮</td>
+					<td>最小值（小顶堆）</td>
+			</tr>
+	</tbody>
+</table></div>
+<hr>
+<h2 id="8-c-标准库中的堆">8. C++ 标准库中的堆
+</h2><h3 id="81-algorithm-中的堆算法">8.1 <code>&lt;algorithm&gt;</code> 中的堆算法
+</h3><p>标准库在 <code>&lt;algorithm&gt;</code> 中提供了一组直接作用于随机访问区间（通常是 <code>vector</code>）的堆算法，默认构造大顶堆：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>函数</th>
+					<th>作用</th>
+					<th>复杂度</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>make_heap(first, last)</code></td>
+					<td>把区间建成堆</td>
+					<td>O(n)，至多 3n 次比较</td>
+			</tr>
+			<tr>
+					<td><code>push_heap(first, last)</code></td>
+					<td>假设 <code>[first, last-1)</code> 已是堆，把 <code>last-1</code> 处的新元素上浮</td>
+					<td>O(log n)</td>
+			</tr>
+			<tr>
+					<td><code>pop_heap(first, last)</code></td>
+					<td>把堆顶交换到 <code>last-1</code>，再对 <code>[first, last-1)</code> 下沉</td>
+					<td>O(log n)</td>
+			</tr>
+			<tr>
+					<td><code>sort_heap(first, last)</code></td>
+					<td>反复执行 <code>pop_heap</code>，把堆变成升序序列</td>
+					<td>O(n log n)</td>
+			</tr>
+			<tr>
+					<td><code>is_heap(first, last)</code></td>
+					<td>判断区间是否为堆</td>
+					<td>O(n)</td>
+			</tr>
+			<tr>
+					<td><code>is_heap_until(first, last)</code></td>
+					<td>返回第一个破坏堆序的位置</td>
+					<td>O(n)</td>
+			</tr>
+	</tbody>
+</table></div>
+<p><code>push_heap</code> 和 <code>pop_heap</code> 都<strong>不改变容器大小</strong>，需要与 <code>push_back</code>、<code>pop_back</code> 配合使用：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">v</span> <span class="o">=</span> <span class="p">{</span><span class="mi">3</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">4</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="nf">make_heap</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="nf">begin</span><span class="p">(),</span> <span class="n">v</span><span class="p">.</span><span class="nf">end</span><span class="p">());</span>       <span class="c1">// v = [6,5,4,3,2,1]
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">v</span><span class="p">.</span><span class="nf">push_back</span><span class="p">(</span><span class="mi">7</span><span class="p">);</span>                      <span class="c1">// 先放到末尾
+</span></span></span><span class="line"><span class="cl"><span class="nf">push_heap</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="nf">begin</span><span class="p">(),</span> <span class="n">v</span><span class="p">.</span><span class="nf">end</span><span class="p">());</span>       <span class="c1">// 再上浮，v = [7,5,6,3,2,1,4]
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">pop_heap</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="nf">begin</span><span class="p">(),</span> <span class="n">v</span><span class="p">.</span><span class="nf">end</span><span class="p">());</span>        <span class="c1">// 堆顶 7 被换到末尾
+</span></span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="n">topValue</span> <span class="o">=</span> <span class="n">v</span><span class="p">.</span><span class="nf">back</span><span class="p">();</span>             <span class="c1">// topValue = 7
+</span></span></span><span class="line"><span class="cl"><span class="n">v</span><span class="p">.</span><span class="nf">pop_back</span><span class="p">();</span>                        <span class="c1">// 真正删除，v = [6,5,4,3,2,1]
+</span></span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nf">sort_heap</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="nf">begin</span><span class="p">(),</span> <span class="n">v</span><span class="p">.</span><span class="nf">end</span><span class="p">());</span>       <span class="c1">// v = [1,2,3,4,5,6]
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>make_heap</code> + <code>sort_heap</code> 就是<strong>堆排序</strong>：时间 O(n log n)，原地进行，额外空间 O(1)，但不是稳定排序。</p>
+<p>所有函数都可以额外传入比较器，例如 <code>make_heap(v.begin(), v.end(), greater&lt;int&gt;())</code> 构造小顶堆。同一个区间上的所有堆操作必须使用<strong>同一个</strong>比较器。</p>
+<h3 id="82-stdpriority_queue">8.2 <code>std::priority_queue</code>
+</h3><p><code>std::priority_queue</code> 定义在 <code>&lt;queue&gt;</code> 中，是一个<strong>容器适配器</strong>：内部持有一个容器（默认 <code>vector</code>），并调用上述堆算法来维护它。</p>
+<p><strong>模板声明</strong>：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="k">template</span> <span class="o">&lt;</span><span class="k">class</span> <span class="nc">T</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">          <span class="k">class</span> <span class="nc">Container</span> <span class="o">=</span> <span class="n">vector</span><span class="o">&lt;</span><span class="n">T</span><span class="o">&gt;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">          <span class="k">class</span> <span class="nc">Compare</span> <span class="o">=</span> <span class="n">less</span><span class="o">&lt;</span><span class="k">typename</span> <span class="n">Container</span><span class="o">::</span><span class="n">value_type</span><span class="o">&gt;&gt;</span>
+</span></span><span class="line"><span class="cl"><span class="k">class</span> <span class="nc">priority_queue</span><span class="p">;</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><strong>常用声明方式</strong>：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">priority_queue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">big</span><span class="p">;</span>                               <span class="c1">// 大顶堆（默认）
+</span></span></span><span class="line"><span class="cl"><span class="n">priority_queue</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">greater</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span> <span class="n">small</span><span class="p">;</span>  <span class="c1">// 小顶堆
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p><strong>为什么小顶堆要写三个模板参数？</strong> 模板参数按位置对应，不能跳过。要修改第三个参数比较器，就必须把第二个参数容器也写出来，即使它就是默认值。常见的错误写法 <code>priority_queue&lt;int, greater&lt;int&gt;&gt;</code> 会把 <code>greater&lt;int&gt;</code> 当作底层容器，编译报错：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">error: no type named &#39;value_type&#39; in &#39;struct std::greater&lt;int&gt;&#39;
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><strong>为什么 <code>greater</code> 得到的是小顶堆？</strong> 见第 7 节的比较器表：<code>comp(父, 子)</code> 为真时父节点下沉。使用 <code>greater</code> 时，较大的元素下沉，较小的元素留在堆顶。</p>
+
+    <blockquote>
+        <p><strong>记忆规则：堆顶 = 用同一个比较器 <code>sort</code> 之后排在最后的元素。</strong> <code>less</code> 排序得到升序，最后一个最大，所以是大顶堆；<code>greater</code> 排序得到降序，最后一个最小，所以是小顶堆。</p>
+
+    </blockquote>
+<p><strong>接口</strong>：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>接口</th>
+					<th>作用</th>
+					<th>复杂度</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>top()</code></td>
+					<td>返回堆顶元素的 const 引用</td>
+					<td>O(1)</td>
+			</tr>
+			<tr>
+					<td><code>push(x)</code>、<code>emplace(args...)</code></td>
+					<td>插入元素</td>
+					<td>O(log n)</td>
+			</tr>
+			<tr>
+					<td><code>pop()</code></td>
+					<td>删除堆顶，<strong>返回 <code>void</code></strong></td>
+					<td>O(log n)</td>
+			</tr>
+			<tr>
+					<td><code>size()</code>、<code>empty()</code></td>
+					<td>元素个数、是否为空</td>
+					<td>O(1)</td>
+			</tr>
+			<tr>
+					<td><code>priority_queue&lt;int&gt; pq(v.begin(), v.end())</code></td>
+					<td>用区间构造，内部调用 <code>make_heap</code></td>
+					<td>O(n)</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>对空的 <code>priority_queue</code> 调用 <code>top()</code> 或 <code>pop()</code> 是<strong>未定义行为</strong>。</p>
+<p><strong>不提供的功能</strong>：</p>
+<ul>
+<li>没有迭代器，不能遍历。</li>
+<li>没有 <code>find</code>、<code>erase</code>，不能按值查找或删除中间元素。</li>
+<li>没有 <code>clear()</code>。清空可以写 <code>pq = {};</code>。</li>
+<li>优先级相同的元素，出队顺序不保证与入队顺序一致（堆不是稳定结构）。</li>
+</ul>
+<h3 id="83-自定义比较器">8.3 自定义比较器
+</h3><p><strong>元素为 <code>pair</code> 时</strong>，默认按 <code>pair</code> 的字典序比较：先比 <code>first</code>，相同再比 <code>second</code>。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">priority_queue</span><span class="o">&lt;</span><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;&gt;</span> <span class="n">pq</span><span class="p">;</span>    <span class="c1">// 按 first 最大优先，first 相同时按 second 最大优先
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p>如果需要按其他规则排序，例如&quot;按 <code>second</code> 最小优先&quot;，有两种常用写法。</p>
+<p><strong>写法一：函数对象</strong></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span><span class="lnt">8
+</span><span class="lnt">9
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="k">struct</span> <span class="nc">BySecondMin</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">bool</span> <span class="nf">operator</span><span class="p">()(</span><span class="k">const</span> <span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">a</span><span class="p">,</span> <span class="k">const</span> <span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">b</span><span class="p">)</span> <span class="k">const</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">a</span><span class="p">.</span><span class="n">second</span> <span class="o">&gt;</span> <span class="n">b</span><span class="p">.</span><span class="n">second</span><span class="p">;</span>   <span class="c1">// 与 greater 同理：second 较大者下沉
+</span></span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">priority_queue</span><span class="o">&lt;</span><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">vector</span><span class="o">&lt;</span><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;&gt;</span><span class="p">,</span> <span class="n">BySecondMin</span><span class="o">&gt;</span> <span class="n">pq</span><span class="p">;</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><strong>写法二：lambda</strong></p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="k">auto</span> <span class="n">cmp</span> <span class="o">=</span> <span class="p">[](</span><span class="k">const</span> <span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">a</span><span class="p">,</span> <span class="k">const</span> <span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">b</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">a</span><span class="p">.</span><span class="n">second</span> <span class="o">&gt;</span> <span class="n">b</span><span class="p">.</span><span class="n">second</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="n">priority_queue</span><span class="o">&lt;</span><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">vector</span><span class="o">&lt;</span><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;&gt;</span><span class="p">,</span> <span class="k">decltype</span><span class="p">(</span><span class="n">cmp</span><span class="p">)</span><span class="o">&gt;</span> <span class="nf">pq</span><span class="p">(</span><span class="n">cmp</span><span class="p">);</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>使用 lambda 时，C++17 及以前必须把 <code>cmp</code> 作为构造参数传入。原因是这些标准下 lambda 类型没有默认构造函数，省略 <code>(cmp)</code> 会编译失败。C++20 起，无捕获的 lambda 可以默认构造，<code>(cmp)</code> 可以省略。</p>
+<h3 id="84-libstdc-中的实现">8.4 libstdc++ 中的实现
+</h3><p>以下内容是 GCC 标准库（libstdc++ 13.2）的实现细节，标准只规定接口与复杂度，其他实现可能不同：</p>
+<ul>
+<li><code>bits/stl_queue.h</code> 第 496 行起是 <code>priority_queue</code> 的声明，三个模板参数与上文一致。</li>
+<li><code>push</code> 依次调用 <code>c.push_back(x)</code> 和 <code>std::push_heap</code>（第 741 行附近）。</li>
+<li><code>pop</code> 依次调用 <code>std::pop_heap</code> 和 <code>c.pop_back()</code>（第 776 行附近）。</li>
+<li><code>bits/stl_heap.h</code> 第 224 行的 <code>__adjust_heap</code> 实现下沉。它的做法与第 5 节略有不同：先把空位一路沉到叶子，再调用 <code>__push_heap</code> 上浮一次，目的是减少比较次数。</li>
+</ul>
+<hr>
+<h2 id="9-复杂度汇总">9. 复杂度汇总
+</h2><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>操作</th>
+					<th>时间复杂度</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>查看堆顶</td>
+					<td>O(1)</td>
+			</tr>
+			<tr>
+					<td>插入</td>
+					<td>O(log n)</td>
+			</tr>
+			<tr>
+					<td>删除堆顶</td>
+					<td>O(log n)</td>
+			</tr>
+			<tr>
+					<td>自底向上建堆</td>
+					<td>O(n)</td>
+			</tr>
+			<tr>
+					<td>逐个插入建堆</td>
+					<td>O(n log n)</td>
+			</tr>
+			<tr>
+					<td>堆排序</td>
+					<td>O(n log n)，空间 O(1)</td>
+			</tr>
+			<tr>
+					<td>按值查找</td>
+					<td>O(n)（堆不支持高效查找）</td>
+			</tr>
+	</tbody>
+</table></div>
+<hr>
+<h2 id="10-应用top-k-问题">10. 应用：Top-K 问题
+</h2><h3 id="101-问题">10.1 问题
+</h3><p>以 <strong>LeetCode 215. 数组中的第 K 个最大元素</strong> 为例：给定数组 <code>nums</code> 和整数 <code>k</code>，返回排序后的第 k 大元素。重复元素分别计数，例如 <code>[3,2,3,1,2,4,5,5,6], k = 4</code> 的答案为 4。</p>
+<p>最直接的做法是排序后取第 k 个，复杂度 O(n log n)。但排序把所有元素的相对顺序都排好了，而第 k 大只需满足一个条件：<strong>恰好有 k−1 个元素比它大</strong>。其余元素之间的顺序无关紧要。这正是堆&quot;只维护部分顺序&quot;的用武之地。</p>
+<h3 id="102-思路大小为-k-的小顶堆">10.2 思路：大小为 k 的小顶堆
+</h3><p>用一个小顶堆保存<strong>目前见过的最大的 k 个数</strong>。堆顶是这 k 个数中最小的，相当于进入前 k 名的&quot;门槛&quot;。</p>
+<ul>
+<li>堆中不足 k 个元素：直接插入。</li>
+<li>堆已满：新元素大于堆顶，就删除堆顶，再插入新元素；否则丢弃新元素。</li>
+<li>遍历结束后，堆顶就是第 k 大。</li>
+</ul>
+<p><strong>为什么用小顶堆而不是大顶堆？</strong> 每个新元素都要和&quot;已保留元素中的最小值&quot;比较。小顶堆能以 O(1) 给出这个值；大顶堆的最小值位于叶子，需要 O(k) 扫描。</p>
+<p>以 <code>[3,2,1,5,6,4]</code>、k = 2 为例：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>当前元素</th>
+					<th>与堆顶比较</th>
+					<th>动作</th>
+					<th>堆中元素</th>
+					<th>堆顶</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>3</td>
+					<td>堆未满</td>
+					<td>插入</td>
+					<td>{3}</td>
+					<td>3</td>
+			</tr>
+			<tr>
+					<td>2</td>
+					<td>堆未满</td>
+					<td>插入</td>
+					<td>{2, 3}</td>
+					<td>2</td>
+			</tr>
+			<tr>
+					<td>1</td>
+					<td>1 &lt; 2</td>
+					<td>丢弃</td>
+					<td>{2, 3}</td>
+					<td>2</td>
+			</tr>
+			<tr>
+					<td>5</td>
+					<td>5 &gt; 2</td>
+					<td>删除 2，插入 5</td>
+					<td>{3, 5}</td>
+					<td>3</td>
+			</tr>
+			<tr>
+					<td>6</td>
+					<td>6 &gt; 3</td>
+					<td>删除 3，插入 6</td>
+					<td>{5, 6}</td>
+					<td>5</td>
+			</tr>
+			<tr>
+					<td>4</td>
+					<td>4 &lt; 5</td>
+					<td>丢弃</td>
+					<td>{5, 6}</td>
+					<td>5</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>结果为堆顶 5。</p>
+<h3 id="103-实现">10.3 实现
+</h3><div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span><span class="lnt">19
+</span><span class="lnt">20
+</span><span class="lnt">21
+</span><span class="lnt">22
+</span><span class="lnt">23
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="k">class</span> <span class="nc">Solution</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl"><span class="k">public</span><span class="o">:</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="nf">findKthLargest</span><span class="p">(</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&amp;</span> <span class="n">nums</span><span class="p">,</span> <span class="kt">int</span> <span class="n">k</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">priority_queue</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">,</span> <span class="n">greater</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span> <span class="n">small</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="nl">x</span> <span class="p">:</span> <span class="n">nums</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">((</span><span class="kt">int</span><span class="p">)</span><span class="n">small</span><span class="p">.</span><span class="nf">size</span><span class="p">()</span> <span class="o">&lt;</span> <span class="n">k</span><span class="p">)</span>       <span class="c1">// 堆未满：直接插入
+</span></span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="n">small</span><span class="p">.</span><span class="nf">push</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">                <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">small</span><span class="p">.</span><span class="nf">top</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">x</span><span class="p">)</span>            <span class="c1">// 不超过门槛：丢弃
+</span></span></span><span class="line"><span class="cl">            <span class="p">{</span>
+</span></span><span class="line"><span class="cl">                <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="p">}</span>
+</span></span><span class="line"><span class="cl">            <span class="n">small</span><span class="p">.</span><span class="nf">pop</span><span class="p">();</span>                     <span class="c1">// 超过门槛：替换堆顶
+</span></span></span><span class="line"><span class="cl">            <span class="n">small</span><span class="p">.</span><span class="nf">push</span><span class="p">(</span><span class="n">x</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="n">small</span><span class="p">.</span><span class="nf">top</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>实现细节：</p>
+<ul>
+<li><code>size()</code> 返回无符号的 <code>size_t</code>。直接与 <code>int</code> 比较会触发 <code>-Wsign-compare</code> 警告，并且 <code>int</code> 会被转为无符号数。本题中 <code>k ≥ 1</code>，不会出错，但显式转换是更稳妥的写法。</li>
+<li>新元素<strong>等于</strong>堆顶时，保留或丢弃都不影响结果。直接丢弃可以省去一次无用的堆操作。</li>
+</ul>
+<h3 id="104-正确性与复杂度">10.4 正确性与复杂度
+</h3><p><strong>不变量</strong>：处理完前 i 个元素后，堆中恰好是这 i 个元素里最大的 min(i, k) 个。遍历结束时，堆中是全体元素中最大的 k 个，堆顶是其中最小的，即第 k 大。</p>
+<p><strong>复杂度</strong>：堆的大小不超过 k，每个元素至多引起一次删除和一次插入，因此时间为 <strong>O(n log k)</strong>，空间为 <strong>O(k)</strong>。k 越小，相对排序的优势越明显。</p>
+<h3 id="105-k-接近-n-时的优化">10.5 k 接近 n 时的优化
+</h3><p>k 接近 n 时，堆的大小接近 n，性能退化到与排序相当。此时可以转换问题：<strong>第 k 大 = 第 n−k+1 小</strong>。改用大顶堆保存最小的 n−k+1 个元素，堆顶即为答案。综合两种做法，复杂度为 O(n log min(k, n−k+1))。</p>
+
+    <blockquote>
+        <p>这类下标换算容易出现差一错误。验证方法是代入边界：k = n 时，第 n 大就是最小值，即第 1 小，n − k + 1 = 1，符合预期。</p>
+
+    </blockquote>
+<p>堆方法无法达到严格的 O(n)。若要求线性时间，可以使用基于快速排序 partition 的<strong>快速选择</strong>算法，期望时间 O(n)。</p>
+<h3 id="106-其他典型应用">10.6 其他典型应用
+</h3><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>场景</th>
+					<th>题目示例</th>
+					<th>堆的用法</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>前 K 个高频元素</td>
+					<td>347</td>
+					<td>先用哈希表计数，再对 <code>(元素, 次数)</code> 做 Top-K，需要自定义比较器</td>
+			</tr>
+			<tr>
+					<td>数据流中的第 K 大</td>
+					<td>703</td>
+					<td>与 215 相同，只是元素逐个到来</td>
+			</tr>
+			<tr>
+					<td>合并 K 个有序链表</td>
+					<td>23</td>
+					<td>小顶堆维护 K 个链表的当前头节点</td>
+			</tr>
+			<tr>
+					<td>数据流的中位数</td>
+					<td>295</td>
+					<td>一个大顶堆加一个小顶堆，分别保存较小一半和较大一半</td>
+			</tr>
+			<tr>
+					<td>最短路径</td>
+					<td>Dijkstra 算法</td>
+					<td>小顶堆按距离取出下一个节点</td>
+			</tr>
+	</tbody>
+</table></div>
+<hr>
+<h2 id="11-常见误区">11. 常见误区
+</h2><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>误区</th>
+					<th>正确理解</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>堆是有序数组</td>
+					<td>堆只保证父子关系，兄弟之间、整体都不保证有序</td>
+			</tr>
+			<tr>
+					<td>插入时元素会&quot;下沉&quot;</td>
+					<td>插入只做上浮，删除堆顶才做下沉</td>
+			</tr>
+			<tr>
+					<td>下沉时与任意一个孩子交换</td>
+					<td>大顶堆必须与较大的孩子交换，小顶堆必须与较小的孩子交换</td>
+			</tr>
+			<tr>
+					<td>建堆一定是 O(n log n)</td>
+					<td>自底向上建堆是 O(n)，逐个插入才是 O(n log n)</td>
+			</tr>
+			<tr>
+					<td><code>greater</code> 得到大顶堆</td>
+					<td><code>greater</code> 得到小顶堆：堆顶 = 用同一比较器排序后的最后一个元素</td>
+			</tr>
+			<tr>
+					<td><code>priority_queue&lt;int, greater&lt;int&gt;&gt;</code></td>
+					<td>必须写全三个参数：<code>&lt;int, vector&lt;int&gt;, greater&lt;int&gt;&gt;</code></td>
+			</tr>
+			<tr>
+					<td><code>pop()</code> 会返回堆顶元素</td>
+					<td><code>pop()</code> 返回 <code>void</code>，应先 <code>top()</code> 再 <code>pop()</code></td>
+			</tr>
+			<tr>
+					<td><code>pop_heap</code> 会删除元素</td>
+					<td><code>pop_heap</code> 只把堆顶移到末尾，删除需要再调用 <code>pop_back()</code></td>
+			</tr>
+			<tr>
+					<td>优先级相同的元素按入队顺序出队</td>
+					<td>堆不稳定，不保证相同优先级元素的出队顺序</td>
+			</tr>
+			<tr>
+					<td>Top-K 的复杂度是 O(n log n)、空间 O(n)</td>
+					<td>堆的大小只有 k：时间 O(n log k)，空间 O(k)</td>
+			</tr>
+			<tr>
+					<td>第 k 大 = 第 n−k 小</td>
+					<td>第 k 大 = 第 n−k+1 小</td>
+			</tr>
+	</tbody>
+</table></div>
+<hr>
+
+</section>
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/%E5%A0%86/">堆</a>
+        
+            <a href="/tags/%E4%BC%98%E5%85%88%E9%98%9F%E5%88%97/">优先队列</a>
+        
+            <a href="/tags/c&#43;&#43;/">C&#43;&#43;</a>
+        
+            <a href="/tags/leetcode/">LeetCode</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            最后更新于 12月 03, 2026 17:28 &#43;0800
+        </span>
+    </section></footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">相关文章</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/p/binary-search-loop-invariants/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post 二分查找：基于循环不变量的推导与实现" loading="lazy" src="/p/binary-search-loop-invariants/cover.svg">
+
+        </div>
+        
+
+        <div class="article-details">
+            <h2 class="article-title">二分查找：基于循环不变量的推导与实现</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <template id="giscus-client">
+    <script src="https://giscus.app/client.js"
+            data-repo="Lazarus-glhf/Lazarus-glhf.github.io" data-repo-id="R_kgDOM4flvQ"
+            data-category="Announcements" data-category-id="DIC_kwDOM4flvc4DME1T"
+            data-mapping="pathname" data-strict="0"
+            data-reactions-enabled="1" data-emit-metadata="0"
+            data-input-position="bottom" data-lang="zh-CN"
+            data-loading="lazy" crossorigin="anonymous" async></script>
+</template>
+<script>
+    (() => {
+        const template = document.getElementById('giscus-client');
+        const client = document.importNode(template.content, true).querySelector('script');
+        const currentTheme = () => document.documentElement.dataset.scheme === 'dark'
+            ? "https://lazarus-glhf.github.io/css/giscus/dark.f6eefd0844c792e7ce270fa88fe310864a5c9da8bc959e95d017a1f4c67b19cf.css"
+            : "https://lazarus-glhf.github.io/css/giscus/light.d3a6dbd093fd3d7029abe6f29af7e2ef9dbbaae23c79a4fb5d2c783ed632a563.css";
+        
+        client.dataset.theme = currentTheme();
+        
+        template.replaceWith(client);
+
+        
+        const frameWindow = () => document.querySelector('iframe.giscus-frame')?.contentWindow;
+        const syncTheme = () => {
+            frameWindow()?.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, 'https://giscus.app');
+        };
+        window.addEventListener('onColorSchemeChange', syncTheme);
+        window.addEventListener('message', function onReady(event) {
+            if (event.origin === 'https://giscus.app' && event.data?.giscus?.resizeHeight &&
+                event.source === frameWindow()) {
+                syncTheme();
+                window.removeEventListener('message', onReady);
+            }
+        });
+    })();
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="running-time">
+        本博客已稳定运行 <span id="runningdays" class="running-days"></span>
+    </section>
+    <section class="copyright">
+        &copy;
+        
+            2024 -
+        
+        2026 Lazarus
+    </section>
+
+    <section class="powerby">
+        使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+    </section>
+</footer>
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe-lightbox.esm.min.js")).default;
+        const styleHref = "https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.esm.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.f856840516f7c2ad1769a8f5937e3d08d6cb386e2cd2dd025ae696e0ff207958.js" defer></script><script type="text/javascript" src="/ts/custom.2b003a7daff421dd2278838990bd10df5ab6aeb50a57702ffe0020c3d19ade89.js" defer></script>
+<script>
+    (() => {
+        const startedAt = new Date('2024-12-19T00:00:00');
+        const target = document.getElementById('runningdays');
+        if (target) {
+            const elapsed = Date.now() - startedAt.getTime();
+            const days = Math.floor(elapsed / 86400000);
+            const hours = Math.floor((elapsed % 86400000) / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            target.textContent = `${days}天${hours}小时${minutes}分钟`;
+        }
+
+        const windowRef = window;
+        if (windowRef.ChannelIO) return;
+
+        const channel = (...args) => channel.c(args);
+        channel.q = [];
+        channel.c = (args) => channel.q.push(args);
+        windowRef.ChannelIO = channel;
+
+        const loadChannel = () => {
+            if (windowRef.ChannelIOInitialized) return;
+            windowRef.ChannelIOInitialized = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://cdn.channel.io/plugin/ch-plugin-web.js';
+            document.head.append(script);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadChannel, { once: true });
+        } else {
+            loadChannel();
+        }
+
+        channel('boot', { pluginKey: '6916cfa7-b953-4dbd-a21f-ff71e9e1b515' });
+    })();
+</script>
+
+    </body>
+</html>

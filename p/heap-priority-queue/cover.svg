@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 500" width="1080" height="500" role="img" aria-labelledby="t d">
+  <title id="t">Sift up: inserting 6 into a max heap</title>
+  <desc id="d">Two binary trees side by side. Left: 6 has just been appended to the max heap [5, 3, 4, 2, 1], giving [5, 3, 4, 2, 1, 6]. The 6 sits as the left child of 4 in the right branch, and the path from 6 through 4 up to the root 5 is highlighted in orange with the comparisons 6 &gt; 4, then 6 &gt; 5. Right: after both swaps the heap is [6, 3, 5, 2, 1, 4]. The 6 is now the root, 5 is its right child, and 4 is the left child of 5.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E1E2E"/>
+      <stop offset="1" stop-color="#181825"/>
+    </linearGradient>
+    <marker id="up" viewBox="0 0 16 16" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="8" refY="8" orient="auto">
+      <path d="M3,2 L14,8 L3,14 Z" fill="#FAB387"/>
+    </marker>
+  </defs>
+
+  <!-- background -->
+  <rect width="1080" height="500" fill="url(#bg)"/>
+
+  <!-- heading -->
+  <text x="40" y="62" font-family="system-ui,sans-serif" font-size="38" font-weight="700" fill="#CDD6F4">Sift up</text>
+  <text x="1040" y="61" text-anchor="end" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="24" fill="#7F849C">max heap · push(6)</text>
+
+  <!-- ============ LEFT TREE: [5,3,4,2,1,6] ============ -->
+  <!-- edges -->
+  <g stroke="#585B70" stroke-width="2.5" stroke-linecap="round">
+    <line x1="308" y1="150" x2="198" y2="255"/>
+    <line x1="198" y1="255" x2="143" y2="360"/>
+    <line x1="198" y1="255" x2="253" y2="360"/>
+  </g>
+  <!-- highlighted upward path: 6 → 4 → 5 -->
+  <g fill="none" stroke="#FAB387" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-mid="url(#up)">
+    <polyline points="363,360 390.5,307.5 418,255"/>
+    <polyline points="418,255 363,202.5 308,150"/>
+  </g>
+
+  <!-- nodes -->
+  <g stroke-width="2.5">
+    <circle cx="308" cy="150" r="34" fill="#262637" stroke="#FAB387"/>
+    <circle cx="198" cy="255" r="34" fill="#262637" stroke="#6C7086"/>
+    <circle cx="418" cy="255" r="34" fill="#262637" stroke="#FAB387"/>
+    <circle cx="143" cy="360" r="34" fill="#262637" stroke="#6C7086"/>
+    <circle cx="253" cy="360" r="34" fill="#262637" stroke="#6C7086"/>
+    <circle cx="363" cy="360" r="34" fill="#FAB387" stroke="#FAB387"/>
+  </g>
+  <g font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" text-anchor="middle" fill="#CDD6F4">
+    <text x="308" y="163">5</text>
+    <text x="198" y="268">3</text>
+    <text x="418" y="268">4</text>
+    <text x="143" y="373">2</text>
+    <text x="253" y="373">1</text>
+    <text x="363" y="373" fill="#1E1E2E">6</text>
+  </g>
+
+  <!-- comparisons -->
+  <g font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="24" font-weight="700" fill="#BAC2DE">
+    <text x="412" y="340"><tspan fill="#FAB387">6</tspan> &gt; 4</text>
+    <text x="378" y="190"><tspan fill="#FAB387">6</tspan> &gt; 5</text>
+  </g>
+
+  <!-- array -->
+  <text x="308" y="448" text-anchor="middle" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="22" fill="#9399B2">[5, 3, 4, 2, 1, <tspan fill="#FAB387" font-weight="700">6</tspan>]</text>
+
+  <!-- ============ TRANSITION ============ -->
+  <text x="540" y="240" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#7F849C">2 swaps</text>
+  <g fill="none" stroke="#7F849C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <line x1="506" y1="256" x2="574" y2="256"/>
+    <polyline points="565,248 574,256 565,264"/>
+  </g>
+
+  <!-- ============ RIGHT TREE: [6,3,5,2,1,4] ============ -->
+  <g stroke="#585B70" stroke-width="2.5" stroke-linecap="round">
+    <line x1="828" y1="150" x2="718" y2="255"/>
+    <line x1="828" y1="150" x2="938" y2="255"/>
+    <line x1="718" y1="255" x2="663" y2="360"/>
+    <line x1="718" y1="255" x2="773" y2="360"/>
+    <line x1="938" y1="255" x2="883" y2="360"/>
+  </g>
+
+  <!-- root halo -->
+  <circle cx="828" cy="150" r="44" fill="none" stroke="#FAB387" stroke-opacity="0.35" stroke-width="2"/>
+
+  <g stroke-width="2.5">
+    <circle cx="828" cy="150" r="34" fill="#FAB387" stroke="#FAB387"/>
+    <circle cx="718" cy="255" r="34" fill="#262637" stroke="#6C7086"/>
+    <circle cx="938" cy="255" r="34" fill="#262637" stroke="#6C7086"/>
+    <circle cx="663" cy="360" r="34" fill="#262637" stroke="#6C7086"/>
+    <circle cx="773" cy="360" r="34" fill="#262637" stroke="#6C7086"/>
+    <circle cx="883" cy="360" r="34" fill="#262637" stroke="#6C7086"/>
+  </g>
+  <g font-family="Georgia,'Times New Roman',serif" font-size="36" font-weight="700" text-anchor="middle" fill="#CDD6F4">
+    <text x="828" y="163" fill="#1E1E2E">6</text>
+    <text x="718" y="268">3</text>
+    <text x="938" y="268">5</text>
+    <text x="663" y="373">2</text>
+    <text x="773" y="373">1</text>
+    <text x="883" y="373">4</text>
+  </g>
+
+  <!-- array -->
+  <text x="828" y="448" text-anchor="middle" font-family="'JetBrains Mono',Menlo,Consolas,monospace" font-size="22" fill="#9399B2">[<tspan fill="#FAB387" font-weight="700">6</tspan>, 3, 5, 2, 1, 4]</text>
+</svg>
