@@ -1,26 +1,26 @@
 [
   {
+    "repo": "lukilabs/beautiful-mermaid",
+    "date": "2026-12-04T05:59:00Z",
+    "kind": "收藏",
+    "subject": "beautiful-mermaid",
+    "text": "收藏了 lukilabs/beautiful-mermaid",
+    "url": "https://github.com/lukilabs/beautiful-mermaid"
+  },
+  {
+    "repo": "obsidianmd/pele",
+    "date": "2026-12-04T03:35:35Z",
+    "kind": "收藏",
+    "subject": "pele",
+    "text": "Renders Mermaid diagrams faster than you'd run from a volcano! 🌋 ",
+    "url": "https://github.com/obsidianmd/pele"
+  },
+  {
     "repo": "nunocoracao/blowfish",
     "date": "2026-12-03T07:32:23Z",
     "kind": "收藏",
     "subject": "blowfish",
     "text": "Personal Website & Blog Theme for Hugo",
     "url": "https://github.com/nunocoracao/blowfish"
-  },
-  {
-    "repo": "Lazarus-glhf/orca-api-balance",
-    "date": "2026-11-30T08:31:11Z",
-    "kind": "发布",
-    "subject": "orca-api-balance",
-    "text": "Orca API Balance v1.4.1",
-    "url": "https://github.com/Lazarus-glhf/orca-api-balance/releases/tag/v1.4.1"
-  },
-  {
-    "repo": "HK560/ControllerMeta",
-    "date": "2026-11-27T11:58:08Z",
-    "kind": "收藏",
-    "subject": "ControllerMeta",
-    "text": "High-Precision Gamepad Analyzer — Real-Time Visualization, 8000Hz Report Rate Detection",
-    "url": "https://github.com/HK560/ControllerMeta"
   }
 ]
