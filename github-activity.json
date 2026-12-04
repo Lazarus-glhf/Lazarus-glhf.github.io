@@ -1,26 +1,26 @@
 [
   {
-    "repo": "lukilabs/beautiful-mermaid",
-    "date": "2026-12-04T05:59:00Z",
+    "repo": "NandhaKishorM/laya",
+    "date": "2026-12-04T09:55:34Z",
     "kind": "收藏",
-    "subject": "beautiful-mermaid",
-    "text": "收藏了 lukilabs/beautiful-mermaid",
-    "url": "https://github.com/lukilabs/beautiful-mermaid"
+    "subject": "laya",
+    "text": "Non-autoregressive System 1 decision engine. Typed choice, score and yes/no decisions over any text in a single forward pass, in 100+ languages, with a router that picks the right checkpoint per request.",
+    "url": "https://github.com/NandhaKishorM/laya"
   },
   {
-    "repo": "obsidianmd/pele",
-    "date": "2026-12-04T03:35:35Z",
+    "repo": "pengchujin/ad-radar",
+    "date": "2026-12-04T09:34:44Z",
     "kind": "收藏",
-    "subject": "pele",
-    "text": "Renders Mermaid diagrams faster than you'd run from a volcano! 🌋 ",
-    "url": "https://github.com/obsidianmd/pele"
+    "subject": "ad-radar",
+    "text": "开源浏览器插件：在小红书、微博、X、知乎上按关键词和博主折叠内容；用你自己的 Jev API key 识别广告、AI、军事、政治等话题。",
+    "url": "https://github.com/pengchujin/ad-radar"
   },
   {
-    "repo": "nunocoracao/blowfish",
-    "date": "2026-12-03T07:32:23Z",
+    "repo": "Friedrich-M/UniMate",
+    "date": "2026-12-04T08:06:43Z",
     "kind": "收藏",
-    "subject": "blowfish",
-    "text": "Personal Website & Blog Theme for Hugo",
-    "url": "https://github.com/nunocoracao/blowfish"
+    "subject": "UniMate",
+    "text": "[SIGGRAPH Asia 2026] UniMate: One Unified Model to Animate Diverse Skeletons",
+    "url": "https://github.com/Friedrich-M/UniMate"
   }
 ]
