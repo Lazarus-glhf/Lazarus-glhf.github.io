@@ -1,26 +1,26 @@
 [
   {
-    "repo": "NandhaKishorM/laya",
-    "date": "2026-12-04T09:55:34Z",
+    "repo": "YuuLuo/spire-advisor",
+    "date": "2026-12-05T17:14:00Z",
     "kind": "收藏",
-    "subject": "laya",
-    "text": "Non-autoregressive System 1 decision engine. Typed choice, score and yes/no decisions over any text in a single forward pass, in 100+ languages, with a router that picks the right checkpoint per request.",
-    "url": "https://github.com/NandhaKishorM/laya"
+    "subject": "spire-advisor",
+    "text": "Real-time AI advisor & auto-play mod for Slay the Spire 2 (powered by SpireNet, with bundled zero-Python local inference server)",
+    "url": "https://github.com/YuuLuo/spire-advisor"
   },
   {
-    "repo": "pengchujin/ad-radar",
-    "date": "2026-12-04T09:34:44Z",
+    "repo": "hmty-CHEN/AlphaDefect-Public",
+    "date": "2026-12-05T17:13:49Z",
     "kind": "收藏",
-    "subject": "ad-radar",
-    "text": "开源浏览器插件：在小红书、微博、X、知乎上按关键词和博主折叠内容；用你自己的 Jev API key 识别广告、AI、军事、政治等话题。",
-    "url": "https://github.com/pengchujin/ad-radar"
+    "subject": "AlphaDefect-Public",
+    "text": "Reinforcement-learning agents for Slay the Spire 2 at Ascension 10: code, networks, seeds, per-seed results and records behind the AlphaDefect paper",
+    "url": "https://github.com/hmty-CHEN/AlphaDefect-Public"
   },
   {
-    "repo": "Friedrich-M/UniMate",
-    "date": "2026-12-04T08:06:43Z",
+    "repo": "YuuLuo/spirenet",
+    "date": "2026-12-05T14:20:19Z",
     "kind": "收藏",
-    "subject": "UniMate",
-    "text": "[SIGGRAPH Asia 2026] UniMate: One Unified Model to Animate Diverse Skeletons",
-    "url": "https://github.com/Friedrich-M/UniMate"
+    "subject": "spirenet",
+    "text": "Reinforcement-learning agent for Slay the Spire 2: headless host, training code, configs and evaluation",
+    "url": "https://github.com/YuuLuo/spirenet"
   }
 ]
