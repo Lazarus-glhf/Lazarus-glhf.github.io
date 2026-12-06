@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="FlowHMR Camera 开发日志 01。记录 camera.json 如何经过坐标转换和镜头分组，在 Unreal Engine 中烘焙成可播放的相机序列。">
+<title>把 FlowHMR 的镜头搬进 Unreal Engine：FlowHMR Camera 插件实现解析</title>
+
+
+<link rel="canonical" href="https://lazarus-glhf.github.io/p/flowhmr-camera-devlog-01/">
+<link rel="stylesheet" href="/font/lxgw-wenkai/1.501.0/regular.css">
+<style>
+    @font-face {
+        font-family: 'JetBrains Mono';
+        src: url(/font/JetBrainsMono/JetBrainsMono.woff2) format('woff2');
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: 'JetBrains Mono';
+        src: url(/font/JetBrainsMono/JetBrainsMono-Italic.woff2) format('woff2');
+        font-weight: 100 800;
+        font-style: italic;
+        font-display: swap;
+    }
+</style>
+
+<link rel="stylesheet" href="/scss/style.min.6da4146d92887dc418d7059f1cc4cd41a7b52ddab680675c7bd48829f33d75fd.css">
+<link rel="stylesheet" href="/css/site-gradient.min.7dbf187d63dcb0c822949eab28a69c95ed7c170fbcdd5f9fbfd1c765e098b0b7.css"><meta property='og:title' content="把 FlowHMR 的镜头搬进 Unreal Engine：FlowHMR Camera 插件实现解析">
+<meta property='og:description' content="FlowHMR Camera 开发日志 01。记录 camera.json 如何经过坐标转换和镜头分组，在 Unreal Engine 中烘焙成可播放的相机序列。">
+<meta property='og:url' content='https://lazarus-glhf.github.io/p/flowhmr-camera-devlog-01/'>
+<meta property='og:site_name' content='Lazarus&#39;s Blog'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='Unreal Engine' /><meta property='article:tag' content='FlowHMR' /><meta property='article:tag' content='Sequencer' /><meta property='article:published_time' content='2026-12-06T00:00:00&#43;00:00'/><meta property='article:modified_time' content='2026-12-06T22:09:35&#43;08:00'/><meta property='og:image' content='https://lazarus-glhf.github.io/p/flowhmr-camera-devlog-01/cover.svg' />
+<meta name="twitter:title" content="把 FlowHMR 的镜头搬进 Unreal Engine：FlowHMR Camera 插件实现解析">
+<meta name="twitter:description" content="FlowHMR Camera 开发日志 01。记录 camera.json 如何经过坐标转换和镜头分组，在 Unreal Engine 中烘焙成可播放的相机序列。"><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://lazarus-glhf.github.io/p/flowhmr-camera-devlog-01/cover.svg' />
+    <link rel="shortcut icon" href="/blog-avatar-32.png" />
+
+<script defer src="https://cloud.umami.is/script.js" data-website-id="89c9cc18-3cbe-43d9-89a0-bfd85e1b4fd3"></script>
+
+
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-controls="main-menu" aria-expanded="false" aria-label="切换菜单">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/">
+                    <img src="/img/avatar.jpg"
+                        width="130"
+                        height="130"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🤨</span>
+                
+            </figure>
+        
+
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">Lazarus&#39;s Blog</a></h1>
+            <h2 class="site-description">Do it, then do it right, then do it better.</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a
+                        href='https://space.bilibili.com/3546379821517316'
+                        rel="me"
+                        title="Bilibili"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734776558704" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2182" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M983.76013808 897.73514288l-0.03535825-612.89840292 0.03425328-2.19441997c0.07734613-5.83631735 0.20220486-18.79179274-7.33020244-26.4468489-3.29162995-3.32477828-9.13678686-10.46714017-18.41058686-10.46714016H627.63870478l137.07942653-194.80394211c8.17659001-11.79086377 5.22307312-26.39160166-6.57884012-34.56156199-11.79638851-8.16333067-27.98935155-7.61196332-36.15599706 4.18774l-157.54742024 225.17665915H511.95321548c-1.4839406 0-3.0850053 0.70053486-4.90484904-0.26408176L229.30396814 99.25024564c-12.66045518-6.73574226-28.3970761-1.13809293-35.14828757 11.5334117-6.73795214 12.67039967-1.93917777 25.61261572 10.74116639 32.3583025l197.99502212 102.58637109H80.57621569c-17.8713739 0-35.35712211 20.94422482-35.35712212 38.85427178v610.71061261c0 17.90783706 17.48574825 34.50741973 35.35712212 34.50741972h68.80158512c3.4164887 18.09015293 15.11564207 45.18118451 25.5496339 56.02621573 14.5289165 15.11564207 33.72180412 23.12207062 51.32136161 23.12207062h0.03867308c20.13540537 0 41.39232951-8.96994021 56.87149834-25.55294875 9.97764969-10.67818458 21.37183836-35.50518468 25.42919492-53.59644254h412.52001534c3.40764913 18.09125786 15.11564207 45.18339441 25.53968939 56.02732067 14.53886099 15.11564207 33.73064368 23.12207062 51.32246658 23.12207062h0.06740161c20.11551635 0 41.36360094-8.96994021 56.84276978-25.55294875 9.97764969-10.67818458 21.37073342-35.50518468 25.4358246-53.59644254h77.7030188c9.27269504 0 15.11785195-4.96783091 18.41058685-8.29371412 7.53240731-7.64842648 7.40754857-17.92441124 7.33020247-23.7706731zM254.66686639 954.91050099c-9.71135806 10.3864792-21.01936105 11.07375474-28.37055744 11.07375473h-0.00883955c-5.55787132 0-15.20182774-0.89942489-23.26460847-9.27600987-5.53135264-5.7457119-11.66379516-20.12325099-14.35765008-26.90540093h80.13058208c-3.18224043 6.78435982-8.96110066 19.57630342-14.12892654 25.10765607z m571.73037721-0.00110494c-9.712463 10.38868908-21.01936105 11.07375474-28.35950802 11.07375471h-0.02872855c-5.55787132 0-15.19298821-0.89942489-23.26902825-9.27600987-5.52030319-5.7457119-11.65164076-20.12214602-14.33444623-26.9054009h80.11842769c-3.18003054 6.78325487-8.96883529 19.57630342-14.12671664 25.10765606z m115.46560528-66.94417329h-75.48208016c-1.2662665 0-2.59109508-0.40219985-3.93139287-0.40219982-1.3723412 0-2.71263898 0.40219985-4.00873899 0.40219982H743.07668645c-0.92373367 0-1.82536848-0.35468722-2.77783071-0.39115037-1.5612867-0.04640767-3.06732619 0.3911504-4.51369867 0.39115037H81.40271425V287.56374321h860.46013463v600.40037462z" fill="currentColor" p-id="2183"></path><path d="M878.87879702 386.65627951c1.00770946-4.11149883 3.9247632-14.60957746-2.84191748-23.19941674-4.18884496-5.3545615-9.90582829-9.1820896-17.12885111-9.1820896H178.20470037c-12.97646933 0-35.74495767 11.33231179-35.74495767 32.67210673v415.90667055c0 25.07229782 23.71211102 30.83679377 35.74495767 30.83679377h680.704433c6.7291126 0 13.01182754-1.33145824 17.170839-6.3777402 7.15009649-8.67381507 2.83307795-18.25589461 1.7391828-23.81155604-0.12485874-0.72594859-2.66402142-0.86075184-2.66733625-0.86075184v0.10607469-0.10607469l2.23972269-414.56747767 1.48725541-1.41653897z m-45.56349532 404.06718916H191.11376807l0.05524725-400.26617978H833.3153017v400.26617978z" fill="currentColor" p-id="2184"></path><path d="M374.36219961 491.14868l-130.74809401 62.53102458c-9.71798771 4.64518708-13.81180745 16.28025368-9.17766982 25.98608699 3.3424574 7.0020339 10.33123198 11.09585363 17.59071798 11.09585364a19.41387655 19.41387655 0 0 0 8.39978881-1.92039372l130.74588412-62.52881466c9.72019762-4.64850191 13.8228569-16.28246356 9.17656486-25.99161172-4.65181675-9.71467288-16.29572289-13.8526904-25.98719194-9.17214511zM782.75635183 565.1943322l-144.548852-88.51711154c-9.15778082-5.61643337-21.17405329-2.74468237-26.80927074 6.44624675-5.61753832 9.17545992-2.74136754 21.17736812 6.45508634 26.79711634l144.55216685 88.52263628a19.40835181 19.40835181 0 0 0 10.14560127 2.86622627c6.57994507 0 12.97646933-3.30378435 16.65924967-9.31247304 5.61753832-9.1820896 2.73363293-21.18178789-6.45287644-26.80264106zM646.64154193 627.29442835c-10.77762958 0-19.48790783 8.72685241-19.48790783 19.4890128 0 30.35282803-19.50558696 64.15639807-47.47394457 64.15639805-20.05805925 0-38.11727372-25.13196483-44.75467591-47.58885879-1.73034322-5.8694657-2.73031809-11.55993035-2.73031809-16.56753926 0-10.07709471-7.67384022-18.26915394-17.48022351-19.28680793-9.82295745 1.01765398-17.49679768 9.21192309-17.49679764 19.28680793 0 5.84184208-0.74362772 11.78754894-2.09387002 17.60950201-5.7335575 24.48115246-22.79169219 46.54800098-45.38338937 46.54800098-25.29439168 0-47.4772594-39.98131525-47.4772594-64.15639805 0-10.76216036-8.72906232-19.48790783-19.49564243-19.48790784-10.7555307 0-19.48790783 8.72574747-19.48790784 19.48790784 0 41.06084612 34.48200599 103.1388434 86.46191459 103.13884339 28.65342326 0 51.37771381-15.48358861 66.35413287-37.44325751 15.16204973 21.26244884 37.0786258 37.44325751 63.58293182 37.44325751 53.39644758 0 86.45859978-53.5356706 86.45859976-103.13884339 0-10.76216036-8.72022275-19.48901276-19.49564243-19.48901277z" fill="currentColor" p-id="2185"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a
+                        href='https://github.com/Lazarus-glhf'
+                        rel="me"
+                        title="GitHub"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>主页</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/about/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/links/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+
+                
+                    <li>
+                        <button type="button" id="dark-mode-toggle" aria-pressed="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                            <span>暗色模式</span>
+                        </button>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">目录</h2>
+
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents" aria-label="目录">
+                
+  <ul>
+    <li><a href="#1-整体结构">1. 整体结构</a>
+      <ul>
+        <li><a href="#11-数据流">1.1 数据流</a></li>
+        <li><a href="#12-插件与模块">1.2 插件与模块</a></li>
+        <li><a href="#13-为什么烘焙产物能在打包后使用">1.3 为什么烘焙产物能在打包后使用</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-数据结构">2. 数据结构</a>
+      <ul>
+        <li><a href="#21-命名约定">2.1 命名约定</a></li>
+        <li><a href="#22-三层结构">2.2 三层结构</a>
+          <ul>
+            <li><a href="#关键帧-fflowhmrcamerakey">关键帧 <code>FFlowHMRCameraKey</code></a></li>
+            <li><a href="#镜头-fflowhmrcamerashot">镜头 <code>FFlowHMRCameraShot</code></a></li>
+            <li><a href="#资产-uflowhmrcameratake">资产 <code>UFlowHMRCameraTake</code></a></li>
+          </ul>
+        </li>
+        <li><a href="#23-采样sampleatframe">2.3 采样：<code>SampleAtFrame</code></a></li>
+      </ul>
+    </li>
+    <li><a href="#3-坐标转换">3. 坐标转换</a>
+      <ul>
+        <li><a href="#31-位置">3.1 位置</a></li>
+        <li><a href="#32-旋转">3.2 旋转</a></li>
+        <li><a href="#33-镜头参数">3.3 镜头参数</a></li>
+        <li><a href="#34-正确性验证">3.4 正确性验证</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-导入机制">4. 导入机制</a>
+      <ul>
+        <li><a href="#41-factory-的选择过程">4.1 Factory 的选择过程</a></li>
+        <li><a href="#42-创建资产">4.2 创建资产</a></li>
+        <li><a href="#43-重新导入">4.3 重新导入</a></li>
+      </ul>
+    </li>
+    <li><a href="#5-烘焙">5. 烘焙</a>
+      <ul>
+        <li><a href="#51-level-sequence">5.1 Level Sequence</a>
+          <ul>
+            <li><a href="#为什么每个镜头使用独立的相机">为什么每个镜头使用独立的相机</a></li>
+          </ul>
+        </li>
+        <li><a href="#52-camera-animation-sequence">5.2 Camera Animation Sequence</a></li>
+      </ul>
+    </li>
+    <li><a href="#6-项目侧的扩展方式">6. 项目侧的扩展方式</a></li>
+    <li><a href="#7-验证">7. 验证</a></li>
+    <li><a href="#8-小结">8. 小结</a></li>
+  </ul>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/p/flowhmr-camera-devlog-01/">
+            <img alt="Featured image of post 把 FlowHMR 的镜头搬进 Unreal Engine：FlowHMR Camera 插件实现解析" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/p/flowhmr-camera-devlog-01/cover.svg">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/categories/unreal-engine/" style="background-color: hsl(180, 60%, 84%); color: hsl(180, 60%, 15%);">
+                Unreal Engine
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/flowhmr-camera-devlog-01/">把 FlowHMR 的镜头搬进 Unreal Engine：FlowHMR Camera 插件实现解析</a>
+        </h2>
+
+        
+        <h3 class="article-subtitle">FlowHMR Camera 开发日志 01。记录 camera.json 如何经过坐标转换和镜头分组，在 Unreal Engine 中烘焙成可播放的相机序列。</h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-06T00:00:00Z'>12月 06, 2026</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">阅读时长: 15 分钟</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-lastmod" datetime='2026-12-06T22:09:35&#43;08:00'>
+                        12月 06, 2026 22:09 &#43;0800
+                    </time>
+                
+
+                
+                    <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734693019775" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1619" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M935.393882 172.092235l-84.510117-84.570353c-34.032941-34.093176-93.665882-34.093176-127.819294 0l-545.551059 545.611294-103.725177 318.524236 316.114824-106.315294 545.430588-545.490824a90.352941 90.352941 0 0 0 0.060235-127.759059zM186.368 800.768l38.851765-119.205647 116.495059 116.555294-118.241883 39.755294-37.104941-37.104941z m75.956706-167.213176l330.87247-330.872471 127.156706 127.096471-330.932706 330.932705-127.09647-127.156705z m373.458823-373.519059l43.91153-43.91153 127.156706 127.096471-43.91153 43.911529-127.156706-127.09647z m257.024-2.770824l-43.369411 43.369412-127.156706-127.096471 43.369412-43.429647a30.840471 30.840471 0 0 1 42.586352 0l84.510118 84.570353a30.117647 30.117647 0 0 1 0.060235 42.586353z" p-id="1620" fill="#8a8a8a"></path></svg>
+                    <span class="article-words">7474 字</span>
+                
+            </div>
+        
+
+        
+
+        
+    </footer>
+    
+</div>
+</header>
+
+    
+    <aside class="article-toc mobile-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>目录</span>
+                </div>
+            </summary>
+            <nav class="toc-nav" aria-label="目录">
+                
+  <ul>
+    <li><a href="#1-整体结构">1. 整体结构</a>
+      <ul>
+        <li><a href="#11-数据流">1.1 数据流</a></li>
+        <li><a href="#12-插件与模块">1.2 插件与模块</a></li>
+        <li><a href="#13-为什么烘焙产物能在打包后使用">1.3 为什么烘焙产物能在打包后使用</a></li>
+      </ul>
+    </li>
+    <li><a href="#2-数据结构">2. 数据结构</a>
+      <ul>
+        <li><a href="#21-命名约定">2.1 命名约定</a></li>
+        <li><a href="#22-三层结构">2.2 三层结构</a>
+          <ul>
+            <li><a href="#关键帧-fflowhmrcamerakey">关键帧 <code>FFlowHMRCameraKey</code></a></li>
+            <li><a href="#镜头-fflowhmrcamerashot">镜头 <code>FFlowHMRCameraShot</code></a></li>
+            <li><a href="#资产-uflowhmrcameratake">资产 <code>UFlowHMRCameraTake</code></a></li>
+          </ul>
+        </li>
+        <li><a href="#23-采样sampleatframe">2.3 采样：<code>SampleAtFrame</code></a></li>
+      </ul>
+    </li>
+    <li><a href="#3-坐标转换">3. 坐标转换</a>
+      <ul>
+        <li><a href="#31-位置">3.1 位置</a></li>
+        <li><a href="#32-旋转">3.2 旋转</a></li>
+        <li><a href="#33-镜头参数">3.3 镜头参数</a></li>
+        <li><a href="#34-正确性验证">3.4 正确性验证</a></li>
+      </ul>
+    </li>
+    <li><a href="#4-导入机制">4. 导入机制</a>
+      <ul>
+        <li><a href="#41-factory-的选择过程">4.1 Factory 的选择过程</a></li>
+        <li><a href="#42-创建资产">4.2 创建资产</a></li>
+        <li><a href="#43-重新导入">4.3 重新导入</a></li>
+      </ul>
+    </li>
+    <li><a href="#5-烘焙">5. 烘焙</a>
+      <ul>
+        <li><a href="#51-level-sequence">5.1 Level Sequence</a>
+          <ul>
+            <li><a href="#为什么每个镜头使用独立的相机">为什么每个镜头使用独立的相机</a></li>
+          </ul>
+        </li>
+        <li><a href="#52-camera-animation-sequence">5.2 Camera Animation Sequence</a></li>
+      </ul>
+    </li>
+    <li><a href="#6-项目侧的扩展方式">6. 项目侧的扩展方式</a></li>
+    <li><a href="#7-验证">7. 验证</a></li>
+    <li><a href="#8-小结">8. 小结</a></li>
+  </ul>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    <p><a class="link" href="https://github.com/Lazarus-glhf/UE-FlowHMRCamera"  target="_blank" rel="noopener"
+    >FlowHMR Camera</a> 插件开发日志 · 第 1 篇</p>
+
+    <blockquote>
+        <p>开发日志 · 2026-12-06 · Unreal Engine 5.8 · 插件版本 0.2</p>
+
+    </blockquote>
+<p>FlowHMR 能从一段视频中恢复出逐帧的相机信息，包括位置、朝向和焦距，并标记出视频中的剪辑点。FlowHMR Camera 插件负责把这份数据带进 Unreal Engine：先导入为编辑器中的数据资产，再按需烘焙成 Level Sequence 和 Camera Animation Sequence（下文简称 CAS）。</p>
+<p>本文按数据流动的顺序，依次介绍插件的整体结构、数据结构、坐标转换、导入机制和烘焙实现，重点说明每一部分的实现方式及其背后的原理。</p>
+<hr>
+<h2 id="1-整体结构">1. 整体结构
+</h2><h3 id="11-数据流">1.1 数据流
+</h3><pre class="mermaid" style="visibility:hidden">flowchart LR
+    A["camera.json<br/>FlowHMR 输出"] -->|"导入<br/>Factory"| B["CT_xxx<br/>UFlowHMRCameraTake<br/>编辑器专用"]
+    B -->|"烘焙"| C["LS_xxx<br/>Level Sequence"]
+    B -->|"烘焙"| D["CAS_xxx_ShotNNN<br/>Camera Animation Sequence"]
+    B -.->|"读取接口"| E["项目自定义资产"]</pre><p>整个流程分为两步：</p>
+<ol>
+<li><strong>导入</strong>：Factory 读取 <code>camera.json</code>，完成坐标转换和镜头分组，生成 Take 资产。</li>
+<li><strong>烘焙</strong>：以 Take 为数据源，生成引擎原生的 Level Sequence 和 CAS。项目也可以通过 Take 的读取接口，在自己的编辑器代码中转换出自定义资产。</li>
+</ol>
+<p>Take 是整个插件唯一的数据源。所有下游产物都由它派生，彼此之间没有依赖。</p>
+<h3 id="12-插件与模块">1.2 插件与模块
+</h3><p>UE 的 C++ 代码按插件和模块两层组织。插件是一个可以整体迁移的功能包，由 <code>.uplugin</code> 文件描述；模块是插件中实际参与编译的代码单元，每个模块最终编译为一个 DLL。</p>
+<p>模块的 <code>Type</code> 决定了它在哪些环境中加载：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>Type</th>
+					<th>编辑器中加载</th>
+					<th>打包后的游戏中加载</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>Runtime</code></td>
+					<td>是</td>
+					<td>是</td>
+			</tr>
+			<tr>
+					<td><code>Editor</code></td>
+					<td>是</td>
+					<td>否</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>本插件只有一个模块 <code>FlowHMRCameraEditor</code>，类型为 <code>Editor</code>：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="s2">&#34;Modules&#34;</span><span class="err">:</span> <span class="p">[</span>
+</span></span><span class="line"><span class="cl">  <span class="p">{</span> <span class="nt">&#34;Name&#34;</span><span class="p">:</span> <span class="s2">&#34;FlowHMRCameraEditor&#34;</span><span class="p">,</span> <span class="nt">&#34;Type&#34;</span><span class="p">:</span> <span class="s2">&#34;Editor&#34;</span><span class="p">,</span> <span class="nt">&#34;LoadingPhase&#34;</span><span class="p">:</span> <span class="s2">&#34;Default&#34;</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">]</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>同时，项目文件中为插件设置了 <code>&quot;TargetAllowList&quot;: [&quot;Editor&quot;]</code>，游戏 Target 既不会编译它，也不会加载它。插件因此是一个纯粹的编辑器工具，打包时完全不参与。</p>
+<h3 id="13-为什么烘焙产物能在打包后使用">1.3 为什么烘焙产物能在打包后使用
+</h3><p>插件在打包后不存在，它生成的 Level Sequence 却仍然可以在游戏中播放。原因在于：<strong>一个资产能否在游戏中加载，取决于它所使用的类是否存在于游戏中。</strong></p>
+<pre class="mermaid" style="visibility:hidden">flowchart TB
+    subgraph Editor["仅编辑器"]
+        P["FlowHMRCameraEditor 模块"]
+        T["CT_xxx<br/>UFlowHMRCameraTake"]
+    end
+    subgraph Engine["引擎 Runtime 模块"]
+        LS["LS_xxx"] --> M1["LevelSequence"]
+        LS --> M2["CinematicCamera"]
+        LS --> M3["MovieScene / MovieSceneTracks"]
+        CAS["CAS_xxx"] --> M4["TemplateSequence"]
+        CAS --> M3
+    end
+    P -->|"生成"| LS
+    P -->|"生成"| CAS
+    T -.->|"禁止引用"| LS</pre><p>烘焙产物内部只使用引擎自带的类，例如 <code>ULevelSequence</code>、<code>ACineCameraActor</code>、Transform 轨道和 Camera Cut 轨道，这些类都位于引擎的 Runtime 模块中。插件只是在编辑器中把数据&quot;抄写&quot;成引擎原生格式，抄写完成后，产物与插件不再有任何关联。</p>
+<p>Take 资产的类定义在 Editor 模块中，因此它重写了 <code>IsEditorOnly()</code> 并返回 <code>true</code>，Cook 时引擎会自动跳过它。由此也引出一条约束：<strong>烘焙产物不得引用 Take。</strong> 否则这条引用在打包后会变成空指针，运行时代码一旦未做检查就会崩溃。</p>
+<hr>
+<h2 id="2-数据结构">2. 数据结构
+</h2><h3 id="21-命名约定">2.1 命名约定
+</h3><p>在进入具体结构之前，先说明 UE 的类型前缀约定：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>前缀</th>
+					<th>含义</th>
+					<th>示例</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>U</code></td>
+					<td>继承自 <code>UObject</code> 的类，支持垃圾回收、序列化为资产、被其他对象引用</td>
+					<td><code>UFlowHMRCameraTake</code></td>
+			</tr>
+			<tr>
+					<td><code>F</code></td>
+					<td>不继承 <code>UObject</code> 的普通类型，可以是 USTRUCT，也可以是普通 C++ 类型</td>
+					<td><code>FFlowHMRCameraKey</code>、<code>FVector</code></td>
+			</tr>
+			<tr>
+					<td><code>A</code></td>
+					<td>Actor，可以放置在关卡中的对象</td>
+					<td><code>ACineCameraActor</code></td>
+			</tr>
+			<tr>
+					<td><code>E</code></td>
+					<td>枚举</td>
+					<td><code>EFlowHMRShotKind</code></td>
+			</tr>
+	</tbody>
+</table></div>
+<p>结构体按值复制，<code>U</code> 对象则以指针形式持有和传递。</p>
+<h3 id="22-三层结构">2.2 三层结构
+</h3><pre class="mermaid" style="visibility:hidden">classDiagram
+    class UFlowHMRCameraTake {
+        FString JobId
+        float Fps
+        FIntPoint ImageSize
+        float SensorWidth
+        int32 FrameStart
+        int32 FrameEnd
+        TArray~FFlowHMRCameraShot~ Shots
+        SampleAtFrame(Frame) FFlowHMRCameraSample
+        FindShotIndex(Frame) int32
+        IsEditorOnly() bool
+    }
+    class FFlowHMRCameraShot {
+        int32 ShotId
+        int32 StartFrame
+        int32 EndFrame
+        EFlowHMRShotKind Kind
+        TArray~FFlowHMRCameraKey~ Keys
+    }
+    class FFlowHMRCameraKey {
+        int32 Frame
+        FVector Location
+        FQuat Rotation
+        float Fx
+        float Fy
+        FVector2f PrincipalPoint
+    }
+    UFlowHMRCameraTake "1" *-- "n" FFlowHMRCameraShot
+    FFlowHMRCameraShot "1" *-- "n" FFlowHMRCameraKey</pre><h4 id="关键帧-fflowhmrcamerakey">关键帧 <code>FFlowHMRCameraKey</code>
+</h4><p>一个关键帧对应 FlowHMR 恢复出的一帧相机。位置和旋转在导入时已经转换为 UE 坐标，焦距仍保留原始的像素单位，使用时再换算。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="nf">USTRUCT</span><span class="p">(</span><span class="n">BlueprintType</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="nc">FFlowHMRCameraKey</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">GENERATED_BODY</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="nf">UPROPERTY</span><span class="p">(</span><span class="n">EditAnywhere</span><span class="p">,</span> <span class="n">BlueprintReadOnly</span><span class="p">)</span> <span class="n">int32</span> <span class="n">Frame</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>     <span class="c1">// 帧号
+</span></span></span><span class="line"><span class="cl">    <span class="nf">UPROPERTY</span><span class="p">(</span><span class="n">EditAnywhere</span><span class="p">,</span> <span class="n">BlueprintReadOnly</span><span class="p">)</span> <span class="n">FVector</span> <span class="n">Location</span><span class="p">;</span>    <span class="c1">// 位置（厘米，UE 坐标）
+</span></span></span><span class="line"><span class="cl">    <span class="nf">UPROPERTY</span><span class="p">(</span><span class="n">EditAnywhere</span><span class="p">,</span> <span class="n">BlueprintReadOnly</span><span class="p">)</span> <span class="n">FQuat</span> <span class="n">Rotation</span><span class="p">;</span>      <span class="c1">// 朝向（四元数）
+</span></span></span><span class="line"><span class="cl">    <span class="nf">UPROPERTY</span><span class="p">(</span><span class="n">EditAnywhere</span><span class="p">,</span> <span class="n">BlueprintReadOnly</span><span class="p">)</span> <span class="kt">float</span> <span class="n">Fx</span> <span class="o">=</span> <span class="mf">0.f</span><span class="p">;</span>      <span class="c1">// 焦距（像素）
+</span></span></span><span class="line"><span class="cl">    <span class="c1">// ……Fy、PrincipalPoint
+</span></span></span><span class="line"><span class="cl"><span class="p">};</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>USTRUCT</code> 与 <code>GENERATED_BODY()</code> 把结构体登记到 UE 的反射系统中，编译前由 UHT 生成配套代码。<code>UPROPERTY</code> 把字段登记进反射系统，只有登记过的字段才会被保存进 <code>.uasset</code>、显示在细节面板中，并能被蓝图访问。缺少 <code>UPROPERTY</code> 的字段照样能编译通过，但资产保存后再打开，数据就会丢失。</p>
+<h4 id="镜头-fflowhmrcamerashot">镜头 <code>FFlowHMRCameraShot</code>
+</h4><p>视频经过剪辑，一段连续的画面称为一个镜头。镜头之间的切换会让相机在一帧之内跳到完全不同的位置，因此数据必须先按镜头分组。</p>
+<ul>
+<li><strong>区间左闭右开</strong> <code>[StartFrame, EndFrame)</code>。帧数等于 <code>EndFrame - StartFrame</code>，前一个镜头的 <code>EndFrame</code> 正好是后一个镜头的 <code>StartFrame</code>，衔接没有歧义。</li>
+<li><strong>只保存有效帧。</strong> FlowHMR 会把计算不可靠的帧标记为无效，导入时直接跳过，所以 <code>Keys.Num()</code> 可能小于镜头帧数。每个关键帧自带帧号，查找时按帧号进行，而不是按数组下标推算，因此缺帧不会造成错位。</li>
+<li><strong>镜头类型 <code>Kind</code></strong> 在导入时根据数据自动判定：</li>
+</ul>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>Kind</th>
+					<th>含义</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>NoCamera</code></td>
+					<td>整个镜头都没有恢复出相机</td>
+			</tr>
+			<tr>
+					<td><code>Static</code></td>
+					<td>位置、朝向和焦距基本不变</td>
+			</tr>
+			<tr>
+					<td><code>Moving</code></td>
+					<td>相机发生位移或旋转</td>
+			</tr>
+			<tr>
+					<td><code>Zoom</code></td>
+					<td>焦距发生变化</td>
+			</tr>
+	</tbody>
+</table></div>
+<h4 id="资产-uflowhmrcameratake">资产 <code>UFlowHMRCameraTake</code>
+</h4><p>Take 继承自 <code>UDataAsset</code>，即 UE 提供的纯数据资产基类：它只承载数据，不放入关卡，可以直接保存为 <code>.uasset</code> 并在 Content Browser 中查看。除镜头数据外，Take 还保存了任务 ID、帧率、原视频分辨率、质量标记等来源信息，以及导入时使用的选项。</p>
+<h3 id="23-采样sampleatframe">2.3 采样：<code>SampleAtFrame</code>
+</h3><p>Take 对外最重要的接口是 <code>SampleAtFrame(float Frame)</code>：给定任意时刻（允许带小数），返回该时刻的相机。</p>
+<pre class="mermaid" style="visibility:hidden">flowchart TD
+    S["SampleAtFrame(Frame)"] --> F{"二分查找<br/>Frame 落在哪个镜头"}
+    F -->|"不在任何镜头内"| X["返回无效结果"]
+    F -->|"镜头 i"| K{"镜头 i 有关键帧吗"}
+    K -->|"没有 (NoCamera)"| X2["返回无效结果<br/>只带镜头编号"]
+    K -->|"有"| E{"Frame 在首个关键帧之前<br/>或最后一个关键帧之后?"}
+    E -->|"是"| H["保持最近的关键帧<br/>bValid = false"]
+    E -->|"否"| I["在镜头内找前后两个关键帧"]
+    I --> L["位置: Lerp<br/>旋转: Slerp<br/>焦距: Lerp"]
+    L --> V["bValid = true"]</pre><p>采样遵循一条核心原则：<strong>插值永远不跨越镜头。</strong> 查找前后关键帧时只在当前镜头内部进行。相邻镜头的机位往往毫无关系，如果允许跨镜头插值，在切换点附近取样（例如第 149.5 帧）会得到一个从一个机位&quot;飞&quot;向另一个机位的虚假画面。</p>
+<p>在镜头边缘，采样只保持最近的关键帧，并把结果的 <code>bValid</code> 置为 <code>false</code>，告诉调用方这一帧是推测值，并非真实数据。每个关键帧覆盖 <code>[f, f+1)</code> 这一帧区间，所以镜头最后一帧内的小数时刻仍然有效。</p>
+<hr>
+<h2 id="3-坐标转换">3. 坐标转换
+</h2><p>FlowHMR 与 UE 在两个层面上约定不同：一是世界坐标系，二是相机自身的坐标轴。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>FlowHMR</th>
+					<th>Unreal Engine</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>单位</td>
+					<td>米</td>
+					<td>厘米</td>
+			</tr>
+			<tr>
+					<td>世界朝上的轴</td>
+					<td>+Y</td>
+					<td>+Z</td>
+			</tr>
+			<tr>
+					<td>手性</td>
+					<td>右手系</td>
+					<td>左手系</td>
+			</tr>
+			<tr>
+					<td>相机前方</td>
+					<td>+Z（OpenCV 约定）</td>
+					<td>+X</td>
+			</tr>
+			<tr>
+					<td>相机画面右方</td>
+					<td>+X</td>
+					<td>+Y</td>
+			</tr>
+			<tr>
+					<td>相机画面上方</td>
+					<td>−Y（OpenCV 的 +Y 朝下）</td>
+					<td>+Z</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>OpenCV 的 Y 轴朝下，源于图像像素坐标从左上角开始、逐行向下计数。</p>
+<pre class="mermaid" style="visibility:hidden">flowchart LR
+    subgraph In["camera.json (每帧)"]
+        R["旋转矩阵 R"]
+        t["平移 t"]
+        fx["焦距 Fx (像素)"]
+    end
+    R --> C["相机中心<br/>C = -Rᵀt"]
+    t --> C
+    C --> MP["MapPosition<br/>交换 Y/Z, ×100"]
+    MP --> Loc["Location (cm)"]
+    R --> Dir["取前方 = R 第 3 行<br/>取下方 = R 第 2 行"]
+    Dir --> MD["MapDirection<br/>交换 Y/Z"]
+    MD --> MX["MakeFromXZ(前方, -下方)"]
+    MX --> Rot["Rotation (FQuat)"]
+    fx --> Lens["FOV / 焦距 mm"]</pre><h3 id="31-位置">3.1 位置
+</h3><p>FlowHMR 提供的是&quot;世界到相机&quot;的变换，即旋转矩阵 R 和平移 t，而不是相机在世界中的位置。相机中心需要反算：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">C = −Rᵀ · t
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>得到 FlowHMR 世界中以米为单位的相机中心后，再映射到 UE：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">FVector</span> <span class="nf">MapPosition</span><span class="p">(</span><span class="k">const</span> <span class="n">FVector</span><span class="o">&amp;</span> <span class="n">P</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="nf">FVector</span><span class="p">(</span><span class="n">P</span><span class="p">.</span><span class="n">X</span><span class="p">,</span> <span class="n">P</span><span class="p">.</span><span class="n">Z</span><span class="p">,</span> <span class="n">P</span><span class="p">.</span><span class="n">Y</span><span class="p">)</span> <span class="o">*</span> <span class="mf">100.0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><ul>
+<li><strong>乘以 100</strong>：米换算为厘米。</li>
+<li><strong>交换 Y 与 Z</strong>：FlowHMR 的&quot;上&quot;是 Y，UE 的&quot;上&quot;是 Z，交换后朝上的方向得以对齐。</li>
+<li><strong>手性</strong>：交换任意两个坐标轴恰好会把右手系翻转为左手系，所以这一次交换同时解决了朝上轴和手性两个问题。</li>
+</ul>
+<p>例如 FlowHMR 中 <code>(0, 1.6, -5)</code> 米处的相机，转换后为 UE 中的 <code>(0, -500, 160)</code> 厘米，离地 1.6 米。理解时应抓住含义：FlowHMR 中的高度看 Y，转换后高度落在 UE 的 Z 上，点的实际位置没有改变，只是写法换了。</p>
+<p>方向向量使用同样的交换规则（<code>MapDirection</code>），但不乘以 100，因为方向只表示朝向，没有长度单位。</p>
+<h3 id="32-旋转">3.2 旋转
+</h3><p>旋转没有直接套用矩阵公式，而是从相机自身的方向出发重新构造：</p>
+<ol>
+<li>从 R 中取出相机在 FlowHMR 世界中的&quot;前方&quot;（OpenCV +Z）和&quot;下方&quot;（OpenCV +Y）。</li>
+<li>用 <code>MapDirection</code> 把这两个方向映射到 UE 世界。</li>
+<li>对&quot;下方&quot;取反，得到&quot;上方&quot;。</li>
+<li>以&quot;前方&quot;为 X 轴、&ldquo;上方&quot;为 Z 轴构造旋转，第三条轴由引擎计算并保证三轴正交：</li>
+</ol>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">OutRotation</span> <span class="o">=</span> <span class="n">FRotationMatrix</span><span class="o">::</span><span class="nf">MakeFromXZ</span><span class="p">(</span><span class="n">Forward</span><span class="p">,</span> <span class="o">-</span><span class="n">Down</span><span class="p">).</span><span class="nf">ToQuat</span><span class="p">();</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>这种写法只需说清楚&quot;相机看向哪里、哪边朝上&rdquo;，不依赖复杂的矩阵推导，不容易出错。</p>
+<p>第 3 步中的取反至关重要。如果直接把&quot;下方&quot;当作 Z 轴，<code>MakeFromXZ</code> 计算出的 Y 轴（右方）也会随之反转。上方和右方同时反转，相当于绕镜头方向旋转了 180°，画面整体倒置。此时相机的位置和朝向看起来都正确，只有画面是倒的，所以这类错误很难单凭观察相机发现。</p>
+<h3 id="33-镜头参数">3.3 镜头参数
+</h3><p>FlowHMR 的焦距 Fx 以像素为单位。UE 的普通相机使用水平视角 FOV，电影相机（CineCamera）使用毫米焦距加传感器宽度。设图像宽度为 W 像素：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-fallback" data-lang="fallback"><span class="line"><span class="cl">HorizontalFOV  = 2 · atan( W / (2 · Fx) )        // 度
+</span></span><span class="line"><span class="cl">FocalLength_mm = Fx · SensorWidth_mm / W         // 默认传感器宽 36 mm（全画幅）
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>第二个公式基于一个简单的比例关系：无论用像素还是毫米来度量，焦距与画面宽度之比都保持不变。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>Fx（像素）</th>
+					<th>焦距</th>
+					<th>水平 FOV</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>示例帧 A</td>
+					<td>1920</td>
+					<td>36 mm</td>
+					<td>约 53.1°</td>
+			</tr>
+			<tr>
+					<td>示例帧 B</td>
+					<td>3840</td>
+					<td>72 mm</td>
+					<td>约 28.1°</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>（W = 1920，传感器宽 36 mm）</p>
+<p>焦距翻倍时视角约减半，画面拉近。若一个镜头内的 Fx 发生这样的变化，导入时它会被判定为 <code>Zoom</code>。</p>
+<h3 id="34-正确性验证">3.4 正确性验证
+</h3><p>FlowHMR 同时输出一份 <code>camera.fbx</code>。验证时让 UE 自带的 FBX 导入器导入该文件，再与插件的转换结果逐帧比较。538 个有效帧的位置误差为 0.000 cm，角度误差为 0.000°，说明轴向映射、手性处理、旋转构造均与引擎原生导入结果完全一致。</p>
+<hr>
+<h2 id="4-导入机制">4. 导入机制
+</h2><h3 id="41-factory-的选择过程">4.1 Factory 的选择过程
+</h3><p>UE 中负责把外部文件转换为资产的类称为 Factory，基类为 <code>UFactory</code>。插件实现了 <code>UFlowHMRCameraTakeFactory</code>：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span><span class="lnt">7
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">UFlowHMRCameraTakeFactory</span><span class="o">::</span><span class="nf">UFlowHMRCameraTakeFactory</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">SupportedClass</span> <span class="o">=</span> <span class="n">UFlowHMRCameraTake</span><span class="o">::</span><span class="nf">StaticClass</span><span class="p">();</span>  <span class="c1">// 生产的资产类型
+</span></span></span><span class="line"><span class="cl">    <span class="n">Formats</span><span class="p">.</span><span class="nf">Add</span><span class="p">(</span><span class="nf">TEXT</span><span class="p">(</span><span class="s">&#34;json;FlowHMR camera&#34;</span><span class="p">));</span>           <span class="c1">// 支持的扩展名
+</span></span></span><span class="line"><span class="cl">    <span class="n">bEditorImport</span> <span class="o">=</span> <span class="nb">true</span><span class="p">;</span>                                <span class="c1">// 支持从文件导入
+</span></span></span><span class="line"><span class="cl">    <span class="n">ImportPriority</span> <span class="o">=</span> <span class="n">DefaultImportPriority</span> <span class="o">+</span> <span class="mi">10</span><span class="p">;</span>         <span class="c1">// 优先级
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>把文件拖入 Content Browser 后，引擎按以下流程选择 Factory：</p>
+<pre class="mermaid" style="visibility:hidden">sequenceDiagram
+    participant U as 用户
+    participant AT as AssetTools
+    participant F as FlowHMRCameraTakeFactory<br/>(优先级高)
+    participant D as DataTable 工厂<br/>(优先级低)
+
+    U->>AT: 拖入 xxx.json
+    AT->>AT: 收集所有支持 .json 的 Factory<br/>按优先级从高到低排序
+    AT->>F: FactoryCanImport(文件)?
+    alt 文件包含 world_to_opencv_camera 与 shot_ids
+        F-->>AT: 可以
+        AT->>F: FactoryCreateFile(...)
+        F-->>AT: 返回 Take 资产
+    else 普通 JSON
+        F-->>AT: 不可以
+        AT->>D: FactoryCanImport(文件)?
+        D-->>AT: 可以
+        AT->>D: FactoryCreateFile(...)
+    end</pre><p>引擎自带的 DataTable 导入工厂同样支持 <code>.json</code>，并且对任何 JSON 文件都会确认能够处理。插件因此采用&quot;高优先级加严格检查&quot;的模式：</p>
+<ul>
+<li><strong>优先级高</strong>，保证 FlowHMR 的文件首先被插件看到，不会被 DataTable 工厂截走。</li>
+<li><strong>检查严格</strong>，<code>FactoryCanImport</code> 会读取文件内容，只有包含 <code>world_to_opencv_camera</code> 和 <code>shot_ids</code> 字段时才接手，其余 JSON 原样放行给后续的工厂。</li>
+</ul>
+<h3 id="42-创建资产">4.2 创建资产
+</h3><p>确认接手后，引擎调用 <code>FactoryCreateFile</code>：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="n">UObject</span><span class="o">*</span> <span class="n">UFlowHMRCameraTakeFactory</span><span class="o">::</span><span class="nf">FactoryCreateFile</span><span class="p">(</span>
+</span></span><span class="line"><span class="cl">    <span class="n">UClass</span><span class="o">*</span> <span class="n">InClass</span><span class="p">,</span> <span class="n">UObject</span><span class="o">*</span> <span class="n">InParent</span><span class="p">,</span> <span class="n">FName</span> <span class="n">InName</span><span class="p">,</span> <span class="n">EObjectFlags</span> <span class="n">Flags</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="k">const</span> <span class="n">FString</span><span class="o">&amp;</span> <span class="n">Filename</span><span class="p">,</span> <span class="p">...)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// ① 在引擎准备好的 Package 中创建 Take
+</span></span></span><span class="line"><span class="cl">    <span class="n">UFlowHMRCameraTake</span><span class="o">*</span> <span class="n">Take</span> <span class="o">=</span> <span class="nf">NewObject</span><span class="o">&lt;</span><span class="n">UFlowHMRCameraTake</span><span class="o">&gt;</span><span class="p">(</span><span class="n">InParent</span><span class="p">,</span> <span class="n">InName</span><span class="p">,</span> <span class="n">Flags</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// ② 读取并解析 JSON，填充数据
+</span></span></span><span class="line"><span class="cl">    <span class="n">FString</span> <span class="n">Error</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">FlowHMR</span><span class="o">::</span><span class="nf">ImportCameraJsonFile</span><span class="p">(</span><span class="n">Filename</span><span class="p">,</span> <span class="n">Options</span><span class="p">,</span> <span class="o">*</span><span class="n">Take</span><span class="p">,</span> <span class="n">Error</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span> <span class="k">nullptr</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">// ③ 源文件路径记入 Take-&gt;AssetImportData，导入选项保存在 Take-&gt;ImportOptions
+</span></span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">Take</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><strong><code>NewObject&lt;T&gt;(Outer, Name, Flags)</code></strong> 是创建 <code>U</code> 对象的唯一正确方式，不能使用 <code>new</code>，因为对象必须登记进 UE 的对象系统，才能参与垃圾回收、序列化和引用追踪。<code>Outer</code> 表示对象的归属。导入时引擎已经创建好一个 Package，它对应磁盘上的 <code>.uasset</code> 文件，Take 就放在这个 Package 中。</p>
+<p>第 ② 步的解析流程如下：</p>
+<pre class="mermaid" style="visibility:hidden">flowchart TD
+    J["读取 camera.json"] --> V{"校验 version、extrinsics、<br/>intrinsics、frame_index"}
+    V -->|"失败"| ERR["返回错误，不生成资产"]
+    V -->|"通过"| R["按 FrameStart / FrameEnd 截取帧范围"]
+    R --> G["按 shot_ids 把连续帧分组为镜头"]
+    G --> L["逐帧处理"]
+    L --> Q{"该帧有效?"}
+    Q -->|"否"| SK["跳过，不生成关键帧"]
+    Q -->|"是"| CV["坐标转换，生成 FFlowHMRCameraKey"]
+    SK --> L
+    CV --> L
+    L -->|"全部处理完"| CL["根据位移、旋转、焦距变化<br/>判定每个镜头的 Kind"]
+    CL --> META["写入 JobId、Fps、ImageSize、<br/>质量标记等元数据"]</pre><h3 id="43-重新导入">4.3 重新导入
+</h3><p>Content Browser 中的 Reimport 功能由 Factory 额外实现的 <code>FReimportHandler</code> 接口提供。重新导入依赖两项保存在 Take 上的信息：</p>
+<ul>
+<li><strong>源文件路径</strong>（<code>AssetImportData</code>），用于找到要重新读取的文件。</li>
+<li><strong>导入选项</strong>（<code>ImportOptions</code>），如帧范围、镜头分类阈值。</li>
+</ul>
+<p>导入选项尤为关键。如果不保存，重新导入只能使用默认值，而默认值 <code>FrameEnd = -1</code> 表示导入整个文件。原本只导入了第 0–563 帧的资产，会在没有任何提示的情况下变成整段数据。</p>
+<hr>
+<h2 id="5-烘焙">5. 烘焙
+</h2><p>Take 只存在于编辑器中，真正交付给项目使用的是烘焙产物。插件提供两种烘焙目标，它们对坐标的解释截然不同：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th></th>
+					<th>Level Sequence</th>
+					<th>Camera Animation Sequence</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>坐标含义</td>
+					<td>绝对：相机位于关卡中的这个位置</td>
+					<td>相对：在玩家当前相机上叠加的偏移</td>
+			</tr>
+			<tr>
+					<td>镜头组织</td>
+					<td>一个资产包含所有镜头</td>
+					<td>一个资产只包含一个镜头</td>
+			</tr>
+			<tr>
+					<td>生成范围</td>
+					<td>所有镜头</td>
+					<td>仅 <code>Moving</code> 和 <code>Zoom</code> 镜头</td>
+			</tr>
+	</tbody>
+</table></div>
+<h3 id="51-level-sequence">5.1 Level Sequence
+</h3><pre class="mermaid" style="visibility:hidden">flowchart TB
+    LS["LS_Test500"] --> CC["Camera Cuts 轨道"]
+    LS --> C0["FlowHMR_Shot000<br/>CineCamera (Spawnable)"]
+    LS --> C1["FlowHMR_Shot001<br/>CineCamera (Spawnable)"]
+    LS --> CN["……"]
+    C0 --> SP["Spawned 轨道<br/>仅在本镜头范围内存在"]
+    C0 --> TR["Transform 轨道<br/>每个有效帧一个线性关键帧"]
+    C0 --> FL["CameraComponent<br/>CurrentFocalLength 轨道"]
+    CC -->|"段 0"| C0
+    CC -->|"段 1"| C1</pre><p>几个关键概念：</p>
+<ul>
+<li><strong>Spawnable</strong>：相机不预先放置在关卡中，而是由 Sequence 在播放到对应镜头时生成，镜头结束后销毁。Level Sequence 因此自成一体，可以放入任何关卡播放。</li>
+<li><strong>Transform 轨道</strong>：Take 的关键帧逐一写入，插值方式设为线性，与 <code>SampleAtFrame</code> 的行为保持一致。写入欧拉角时会对相邻帧做角度展开，避免在 ±180° 处出现跳变。</li>
+<li><strong>CurrentFocalLength 轨道</strong>：逐帧写入换算后的毫米焦距；CineCamera 的传感器尺寸取自 Take，对焦功能默认关闭。</li>
+<li><strong>Camera Cuts 轨道</strong>：UE 原生的镜头切换机制，规定每个时间段由哪台相机取景。</li>
+</ul>
+<h4 id="为什么每个镜头使用独立的相机">为什么每个镜头使用独立的相机
+</h4><p>视频中的镜头切换本来就是硬切，画面理应在一帧之内跳到另一个机位。问题不在于跳变本身，而在于跳变必须干净。如果只用一台相机承载所有关键帧，会出现三个问题：</p>
+<ol>
+<li><strong>切换点被插值。</strong> 同一条 Transform 轨道上，前一镜头的最后一个关键帧与后一镜头的第一个关键帧之间会产生线性插值。整数帧上看不出异常，但在拖动时间轴、高帧率渲染或运动模糊的子帧采样时，会看到相机飞越整个场景。</li>
+<li><strong>缺帧放大问题。</strong> 若切换点两侧恰好有无效帧，比如前一镜头的关键帧止于第 140 帧，后一镜头从第 155 帧开始，这段虚假的过渡会被拉长到十几帧。</li>
+<li><strong>渲染器无法识别切换。</strong> 没有 Camera Cut 分段，渲染器会把这一帧当作相机高速运动，并把上一帧的运动模糊和 TAA 历史带入新镜头，产生拖影和鬼影。</li>
+</ol>
+<p>每个镜头使用独立的相机，再由 Camera Cuts 轨道切换，三个问题会同时消失：相机之间不存在插值，切换点也明确通知了渲染器重置与时间相关的历史数据。</p>
+<p>对于 <code>NoCamera</code> 类型的镜头，烘焙时可以选择沿用上一台相机的画面，或在该时间段留空。</p>
+<h3 id="52-camera-animation-sequence">5.2 Camera Animation Sequence
+</h3><p>CAS 在游戏中由 <code>CameraAnimationCameraModifier</code> 播放，常用于镜头晃动、处决运镜等效果。它的数据会被当作偏移量，叠加在玩家当前相机的局部坐标系中。因此烘焙时写入的不是世界坐标，而是每一帧相对于该镜头第一帧的变换：</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma">
+<code class="language-cpp" data-lang="cpp"><span class="line"><span class="cl"><span class="k">const</span> <span class="n">FTransform</span> <span class="n">First</span> <span class="o">=</span> <span class="n">Shot</span><span class="p">.</span><span class="n">Keys</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nf">GetTransform</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl"><span class="k">for</span> <span class="p">(</span><span class="k">const</span> <span class="n">FFlowHMRCameraKey</span><span class="o">&amp;</span> <span class="nl">Key</span> <span class="p">:</span> <span class="n">Shot</span><span class="p">.</span><span class="n">Keys</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">const</span> <span class="n">FTransform</span> <span class="n">Relative</span> <span class="o">=</span> <span class="n">Key</span><span class="p">.</span><span class="nf">GetTransform</span><span class="p">().</span><span class="nf">GetRelativeTransform</span><span class="p">(</span><span class="n">First</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// 写入关键帧：第一帧为零偏移，之后为相对第一帧的位移与旋转
+</span></span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><pre class="mermaid" style="visibility:hidden">flowchart LR
+    subgraph Wrong["写入世界坐标 (错误)"]
+        W1["Key: (0, -500, 160)"] --> W2["被解释为偏移:<br/>向左 5 m, 向上 1.6 m"] --> W3["触发瞬间视角跳离原位"]
+    end
+    subgraph Right["写入相对变换 (正确)"]
+        R1["第一帧: 零偏移"] --> R2["之后: 相对第一帧的运动"] --> R3["从玩家当前视角平滑开始<br/>只复现运动方式"]
+    end</pre><p>写入相对变换后，第一帧偏移为零，播放开始时画面保持不动，之后只重现原视频中相机的运动方式，而不关心它在哪里。这正是相机动画所需要的特性，因此同一个 CAS 可以在地图的任何位置触发。</p>
+<p>静止镜头没有运动可言，做成相机动画没有意义，所以只为 <code>Moving</code> 和 <code>Zoom</code> 镜头生成 CAS，每个镜头一个资产，命名为 <code>CAS_&lt;名称&gt;_Shot&lt;编号&gt;</code>。</p>
+<hr>
+<h2 id="6-项目侧的扩展方式">6. 项目侧的扩展方式
+</h2><p>插件不包含任何运行时代码。项目若需要在游戏运行时使用镜头数据，例如编写自己的 Camera Modifier，应在项目自己的 Runtime 模块中实现运行时逻辑，并在编辑器代码中把 Take 转换为项目自定义的运行时资产：</p>
+<pre class="mermaid" style="visibility:hidden">flowchart LR
+    T["CT_xxx<br/>(编辑器专用)"] -->|"项目编辑器代码<br/>读取接口"| P["项目自定义资产<br/>(例如 DataAsset / CurveTable)"]
+    P -->|"打包"| G["游戏运行时<br/>项目 Runtime 模块使用"]</pre><p>Take 提供的读取接口：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>接口</th>
+					<th>用途</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>GetNumShots()</code> / <code>GetShotKeys(ShotIndex)</code></td>
+					<td>逐镜头读取原始关键帧</td>
+			</tr>
+			<tr>
+					<td><code>GetKeyTransform(Key)</code></td>
+					<td>单帧的变换（UE 坐标）</td>
+			</tr>
+			<tr>
+					<td><code>GetKeyLens(Key, FOV, FocalLength)</code></td>
+					<td>单帧的视角与毫米焦距</td>
+			</tr>
+			<tr>
+					<td><code>SampleAtFrame(Frame)</code> / <code>SampleAtTime(Seconds)</code></td>
+					<td>按帧或时间采样，不跨镜头插值</td>
+			</tr>
+			<tr>
+					<td><code>Shots</code>、<code>Fps</code>、<code>ImageSize</code>、<code>SensorWidth</code> 等属性</td>
+					<td>只读访问</td>
+			</tr>
+	</tbody>
+</table></div>
+<hr>
+<h2 id="7-验证">7. 验证
+</h2><p>所有验证均以 UE 自动化测试实现，可以在无界面模式下运行，目前共 10 项，全部通过：</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>测试</th>
+					<th>验证内容</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>Import</code></td>
+					<td>JSON 解析、镜头分组、无效帧跳过、镜头类型判定</td>
+			</tr>
+			<tr>
+					<td><code>AxisConvention</code></td>
+					<td>坐标轴映射与相机朝向约定</td>
+			</tr>
+			<tr>
+					<td><code>Sampling</code></td>
+					<td>镜头内插值、边缘保持与有效性标记</td>
+			</tr>
+			<tr>
+					<td><code>MatchesFlowHMRFbx</code></td>
+					<td>与 UE 原生导入的 <code>camera.fbx</code> 逐帧比对</td>
+			</tr>
+			<tr>
+					<td><code>FactoryImportAndReimport</code></td>
+					<td>通过导入任务创建资产，修改帧范围后重新导入</td>
+			</tr>
+			<tr>
+					<td><code>BakeLevelSequence</code></td>
+					<td>回读轨道数据，并在编辑器世界中实际播放</td>
+			</tr>
+			<tr>
+					<td><code>BakeCameraAnimation</code></td>
+					<td>CAS 的相对变换与焦距轨道</td>
+			</tr>
+			<tr>
+					<td><code>BakeShotsWithoutCamera</code></td>
+					<td>无相机镜头在沿用和留空两种模式下的处理</td>
+			</tr>
+			<tr>
+					<td><code>SavedAssets</code></td>
+					<td>加载磁盘上保存的资产并播放</td>
+			</tr>
+			<tr>
+					<td><code>EditorOnlyOutputs</code></td>
+					<td>烘焙产物不含插件类对象、不引用 Take，资产依赖中不含插件</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>此外，对烘焙产物单独执行了 Cook：Level Sequence 与 CAS 正常处理，Take 作为编辑器专用资产被跳过，没有错误。完整的游戏打包流程尚未验证，正式发布前需要补做。</p>
+<hr>
+<h2 id="8-小结">8. 小结
+</h2><pre class="mermaid" style="visibility:hidden">flowchart TB
+    A["① 插件结构<br/>单一 Editor 模块, 打包时不存在"] --> B["② 数据结构<br/>Take → Shot [Start, End) + Kind → Key<br/>只存有效帧, 不跨镜头插值"]
+    B --> C["③ 坐标转换<br/>C = -Rᵀt, 交换 Y/Z, ×100<br/>MakeFromXZ(前方, 上方)<br/>Fx → FOV / mm"]
+    C --> D["④ 导入<br/>高优先级 + 内容检查<br/>NewObject 创建, 保存源文件与选项"]
+    D --> E["⑤ 烘焙<br/>LS: 每镜头一台相机 + Camera Cuts<br/>CAS: 相对第一帧的变换"]</pre><p>插件的设计可以归结为几条原则：</p>
+<ul>
+<li><strong>单一数据源</strong>：Take 是唯一的数据源，所有产物都由它派生。</li>
+<li><strong>镜头是一等公民</strong>：数据按镜头组织，插值不跨镜头，烘焙时每个镜头使用独立相机，并通过原生的 Camera Cut 切换。</li>
+<li><strong>转换基于含义</strong>：坐标转换从&quot;哪个轴朝上、相机看向哪里&quot;出发，并以引擎原生的 FBX 导入结果作为基准验证。</li>
+<li><strong>编辑器与运行时分离</strong>：插件只负责把数据转换为引擎原生格式，烘焙产物不依赖插件，运行时功能交由项目自行实现。</li>
+</ul>
+
+</section>
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/unreal-engine/">Unreal Engine</a>
+        
+            <a href="/tags/flowhmr/">FlowHMR</a>
+        
+            <a href="/tags/sequencer/">Sequencer</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            最后更新于 12月 06, 2026 22:09 &#43;0800
+        </span>
+    </section></footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">相关文章</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/p/ue-fproperty-reflection/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post 从\"按名字读变量\"说起：一步步搞懂 UE 的 FProperty 反射" height="150" loading="lazy" src="/p/ue-fproperty-reflection/cover_hu_d2af96be2d108398.webp" srcset="/p/ue-fproperty-reflection/cover_hu_d2af96be2d108398.webp 1x, /p/ue-fproperty-reflection/cover_hu_c6d6864d06ee8c6d.webp 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #dcddcc80 0%, #192731C0 100%);">
+            <h2 class="article-title">从&#34;按名字读变量&#34;说起：一步步搞懂 UE 的 FProperty 反射</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/ue-componentvisualizer/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post UE ComponentVisualizer" height="150" loading="lazy" src="/67d0602f4859a873876856fc8f306e7a_18280774782415777910_hu_9ed14cf9a761253a.png" srcset="/67d0602f4859a873876856fc8f306e7a_18280774782415777910_hu_9ed14cf9a761253a.png 1x, /67d0602f4859a873876856fc8f306e7a_18280774782415777910_hu_60ab9e67d9c9f7c6.png 2x" width="250">
+
+        </div>
+        
+
+        <div class="article-details"style="background: linear-gradient(0deg, #996a8e80 0%, #4f5995C0 100%);">
+            <h2 class="article-title">UE ComponentVisualizer</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <template id="giscus-client">
+    <script src="https://giscus.app/client.js"
+            data-repo="Lazarus-glhf/Lazarus-glhf.github.io" data-repo-id="R_kgDOM4flvQ"
+            data-category="Announcements" data-category-id="DIC_kwDOM4flvc4DME1T"
+            data-mapping="pathname" data-strict="0"
+            data-reactions-enabled="1" data-emit-metadata="0"
+            data-input-position="bottom" data-lang="zh-CN"
+            data-loading="lazy" crossorigin="anonymous" async></script>
+</template>
+<script>
+    (() => {
+        const template = document.getElementById('giscus-client');
+        const client = document.importNode(template.content, true).querySelector('script');
+        const currentTheme = () => document.documentElement.dataset.scheme === 'dark'
+            ? "https://lazarus-glhf.github.io/css/giscus/dark.f6eefd0844c792e7ce270fa88fe310864a5c9da8bc959e95d017a1f4c67b19cf.css"
+            : "https://lazarus-glhf.github.io/css/giscus/light.d3a6dbd093fd3d7029abe6f29af7e2ef9dbbaae23c79a4fb5d2c783ed632a563.css";
+        
+        client.dataset.theme = currentTheme();
+        
+        template.replaceWith(client);
+
+        
+        const frameWindow = () => document.querySelector('iframe.giscus-frame')?.contentWindow;
+        const syncTheme = () => {
+            frameWindow()?.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, 'https://giscus.app');
+        };
+        window.addEventListener('onColorSchemeChange', syncTheme);
+        window.addEventListener('message', function onReady(event) {
+            if (event.origin === 'https://giscus.app' && event.data?.giscus?.resizeHeight &&
+                event.source === frameWindow()) {
+                syncTheme();
+                window.removeEventListener('message', onReady);
+            }
+        });
+    })();
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="running-time">
+        本博客已稳定运行 <span id="runningdays" class="running-days"></span>
+    </section>
+    <section class="copyright">
+        &copy;
+        
+            2024 -
+        
+        2026 Lazarus
+    </section>
+
+    <section class="powerby">
+        使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+    </section>
+</footer>
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe-lightbox.esm.min.js")).default;
+        const styleHref = "https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.esm.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    <div class="mermaid-modal" id="mermaid-modal">
+    <div class="mermaid-modal-header">
+        <div class="mermaid-modal-controls">
+            <button data-zoom="-1">− Zoom Out</button>
+            <button data-zoom="0">Reset (100%)</button>
+            <button data-zoom="1">+ Zoom In</button>
+            <button data-zoom="fit">Fit to Screen</button>
+        </div>
+        <button class="mermaid-modal-close" id="mermaid-modal-close">✕ Close (Esc)</button>
+    </div>
+    <div class="mermaid-modal-body" id="mermaid-modal-body">
+        <div class="mermaid-modal-content" id="mermaid-modal-content"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script><script type="module">
+import { initMermaidPage } from '\/ts\/mermaid.js';
+initMermaidPage({"darkTheme":"dark","darkThemeVariables":{},"htmlLabels":true,"lightTheme":"default","lightThemeVariables":{},"look":"classic","securityLevel":"strict","transparentBackground":false});
+</script>
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.f856840516f7c2ad1769a8f5937e3d08d6cb386e2cd2dd025ae696e0ff207958.js" defer></script><script type="text/javascript" src="/ts/custom.2b003a7daff421dd2278838990bd10df5ab6aeb50a57702ffe0020c3d19ade89.js" defer></script>
+
+
+<script>
+    (() => {
+        const startedAt = new Date('2024-12-19T00:00:00');
+        const target = document.getElementById('runningdays');
+        if (target) {
+            const elapsed = Date.now() - startedAt.getTime();
+            const days = Math.floor(elapsed / 86400000);
+            const hours = Math.floor((elapsed % 86400000) / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            target.textContent = `${days}天${hours}小时${minutes}分钟`;
+        }
+
+        const windowRef = window;
+        if (windowRef.ChannelIO) return;
+
+        const channel = (...args) => channel.c(args);
+        channel.q = [];
+        channel.c = (args) => channel.q.push(args);
+        windowRef.ChannelIO = channel;
+
+        const loadChannel = () => {
+            if (windowRef.ChannelIOInitialized) return;
+            windowRef.ChannelIOInitialized = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://cdn.channel.io/plugin/ch-plugin-web.js';
+            document.head.append(script);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadChannel, { once: true });
+        } else {
+            loadChannel();
+        }
+
+        channel('boot', { pluginKey: '6916cfa7-b953-4dbd-a21f-ff71e9e1b515' });
+    })();
+</script>
+
+    </body>
+</html>
