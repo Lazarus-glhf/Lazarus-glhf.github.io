@@ -1,5 +1,13 @@
 [
   {
+    "repo": "Lazarus-glhf/UE-FlowHMRCamera",
+    "date": "2026-12-06T12:11:34Z",
+    "kind": "推送",
+    "subject": "UE-FlowHMRCamera",
+    "text": "Initial commit: repository scaffolding",
+    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/eab754abed66530b26f791e52655e68775fab7fd"
+  },
+  {
     "repo": "YuuLuo/spire-advisor",
     "date": "2026-12-05T17:14:00Z",
     "kind": "收藏",
@@ -14,13 +22,5 @@
     "subject": "AlphaDefect-Public",
     "text": "Reinforcement-learning agents for Slay the Spire 2 at Ascension 10: code, networks, seeds, per-seed results and records behind the AlphaDefect paper",
     "url": "https://github.com/hmty-CHEN/AlphaDefect-Public"
-  },
-  {
-    "repo": "YuuLuo/spirenet",
-    "date": "2026-12-05T14:20:19Z",
-    "kind": "收藏",
-    "subject": "spirenet",
-    "text": "Reinforcement-learning agent for Slay the Spire 2: headless host, training code, configs and evaluation",
-    "url": "https://github.com/YuuLuo/spirenet"
   }
 ]
