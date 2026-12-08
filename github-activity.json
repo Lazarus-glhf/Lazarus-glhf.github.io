@@ -1,11 +1,11 @@
 [
   {
     "repo": "Lazarus-glhf/UE-FlowHMRCamera",
-    "date": "2026-12-06T12:11:34Z",
+    "date": "2026-12-07T12:20:40Z",
     "kind": "推送",
     "subject": "UE-FlowHMRCamera",
-    "text": "Initial commit: repository scaffolding",
-    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/eab754abed66530b26f791e52655e68775fab7fd"
+    "text": "Ask for the asset name and import options when importing camera.json",
+    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/e1b8414a6e98763951efa8dd77f65c37825722b8"
   },
   {
     "repo": "YuuLuo/spire-advisor",
