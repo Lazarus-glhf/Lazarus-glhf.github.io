@@ -1,26 +1,26 @@
 [
   {
+    "repo": "MiaM1ku/uu-enhance-android",
+    "date": "2026-12-08T12:45:39Z",
+    "kind": "收藏",
+    "subject": "uu-enhance-android",
+    "text": "UU远程（com.netease.uuremote）会员能力解锁 · LSPosed 模块 + LSPatch 独立运行版（libxposed API 102）",
+    "url": "https://github.com/MiaM1ku/uu-enhance-android"
+  },
+  {
+    "repo": "stardew-valley-dedicated-server/server",
+    "date": "2026-12-08T12:44:14Z",
+    "kind": "收藏",
+    "subject": "server",
+    "text": "Always-on Stardew Valley dedicated multiplayer server in Docker, with automatic backups and SMAPI mod support.",
+    "url": "https://github.com/stardew-valley-dedicated-server/server"
+  },
+  {
     "repo": "Lazarus-glhf/UE-FlowHMRCamera",
     "date": "2026-12-07T12:20:40Z",
     "kind": "推送",
     "subject": "UE-FlowHMRCamera",
     "text": "Ask for the asset name and import options when importing camera.json",
     "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/e1b8414a6e98763951efa8dd77f65c37825722b8"
-  },
-  {
-    "repo": "YuuLuo/spire-advisor",
-    "date": "2026-12-05T17:14:00Z",
-    "kind": "收藏",
-    "subject": "spire-advisor",
-    "text": "Real-time AI advisor & auto-play mod for Slay the Spire 2 (powered by SpireNet, with bundled zero-Python local inference server)",
-    "url": "https://github.com/YuuLuo/spire-advisor"
-  },
-  {
-    "repo": "hmty-CHEN/AlphaDefect-Public",
-    "date": "2026-12-05T17:13:49Z",
-    "kind": "收藏",
-    "subject": "AlphaDefect-Public",
-    "text": "Reinforcement-learning agents for Slay the Spire 2 at Ascension 10: code, networks, seeds, per-seed results and records behind the AlphaDefect paper",
-    "url": "https://github.com/hmty-CHEN/AlphaDefect-Public"
   }
 ]
