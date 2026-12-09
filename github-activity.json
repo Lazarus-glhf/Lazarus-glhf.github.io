@@ -17,10 +17,10 @@
   },
   {
     "repo": "Lazarus-glhf/UE-FlowHMRCamera",
-    "date": "2026-12-07T12:20:40Z",
+    "date": "2026-12-08T07:44:54Z",
     "kind": "推送",
     "subject": "UE-FlowHMRCamera",
-    "text": "Ask for the asset name and import options when importing camera.json",
-    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/e1b8414a6e98763951efa8dd77f65c37825722b8"
+    "text": "Add a non-destructive processing framework to camera takes",
+    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/fd768f4da62032c1f45e77974e849cb5f154a361"
   }
 ]
