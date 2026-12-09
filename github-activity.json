@@ -1,5 +1,13 @@
 [
   {
+    "repo": "liuzhao1225/YouDub-Desktop",
+    "date": "2026-12-09T12:16:48Z",
+    "kind": "收藏",
+    "subject": "YouDub-Desktop",
+    "text": "Open-source AI video localization and dubbing for YouTube/Bilibili: speech recognition, subtitle translation, voice cloning, audio mixing and rendering. 开源 AI 视频翻译配音工具。",
+    "url": "https://github.com/liuzhao1225/YouDub-Desktop"
+  },
+  {
     "repo": "MiaM1ku/uu-enhance-android",
     "date": "2026-12-08T12:45:39Z",
     "kind": "收藏",
@@ -14,13 +22,5 @@
     "subject": "server",
     "text": "Always-on Stardew Valley dedicated multiplayer server in Docker, with automatic backups and SMAPI mod support.",
     "url": "https://github.com/stardew-valley-dedicated-server/server"
-  },
-  {
-    "repo": "Lazarus-glhf/UE-FlowHMRCamera",
-    "date": "2026-12-08T07:44:54Z",
-    "kind": "推送",
-    "subject": "UE-FlowHMRCamera",
-    "text": "Add a non-destructive processing framework to camera takes",
-    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/fd768f4da62032c1f45e77974e849cb5f154a361"
   }
 ]
