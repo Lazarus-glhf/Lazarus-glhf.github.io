@@ -8,19 +8,19 @@
     "url": "https://github.com/liuzhao1225/YouDub-Desktop"
   },
   {
+    "repo": "Lazarus-glhf/UE-FlowHMRCamera",
+    "date": "2026-12-09T03:18:17Z",
+    "kind": "推送",
+    "subject": "UE-FlowHMRCamera",
+    "text": "Remove shot classification and rework the import window",
+    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/c5489f62f9ccc3ba92ad568292849fff5813a604"
+  },
+  {
     "repo": "MiaM1ku/uu-enhance-android",
     "date": "2026-12-08T12:45:39Z",
     "kind": "收藏",
     "subject": "uu-enhance-android",
     "text": "UU远程（com.netease.uuremote）会员能力解锁 · LSPosed 模块 + LSPatch 独立运行版（libxposed API 102）",
     "url": "https://github.com/MiaM1ku/uu-enhance-android"
-  },
-  {
-    "repo": "stardew-valley-dedicated-server/server",
-    "date": "2026-12-08T12:44:14Z",
-    "kind": "收藏",
-    "subject": "server",
-    "text": "Always-on Stardew Valley dedicated multiplayer server in Docker, with automatic backups and SMAPI mod support.",
-    "url": "https://github.com/stardew-valley-dedicated-server/server"
   }
 ]
