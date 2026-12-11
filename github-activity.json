@@ -8,19 +8,19 @@
     "url": "https://github.com/BANANASJIM/rdc-cli"
   },
   {
+    "repo": "Lazarus-glhf/paralume-translator",
+    "date": "2026-12-10T10:09:14Z",
+    "kind": "推送",
+    "subject": "paralume-translator",
+    "text": "perf: dispatch translation batches during page extraction",
+    "url": "https://github.com/Lazarus-glhf/paralume-translator/commit/0085c327e0deab7fc40d908106c587b0e9ce00c3"
+  },
+  {
     "repo": "liuzhao1225/YouDub-Desktop",
     "date": "2026-12-09T12:16:48Z",
     "kind": "收藏",
     "subject": "YouDub-Desktop",
     "text": "Open-source AI video localization and dubbing for YouTube/Bilibili: speech recognition, subtitle translation, voice cloning, audio mixing and rendering. 开源 AI 视频翻译配音工具。",
     "url": "https://github.com/liuzhao1225/YouDub-Desktop"
-  },
-  {
-    "repo": "Lazarus-glhf/UE-FlowHMRCamera",
-    "date": "2026-12-09T03:18:17Z",
-    "kind": "推送",
-    "subject": "UE-FlowHMRCamera",
-    "text": "Remove shot classification and rework the import window",
-    "url": "https://github.com/Lazarus-glhf/UE-FlowHMRCamera/commit/c5489f62f9ccc3ba92ad568292849fff5813a604"
   }
 ]
