@@ -1,5 +1,13 @@
 [
   {
+    "repo": "wrong-nebula/sculta",
+    "date": "2026-12-14T14:07:56Z",
+    "kind": "收藏",
+    "subject": "sculta",
+    "text": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
+    "url": "https://github.com/wrong-nebula/sculta"
+  },
+  {
     "repo": "BANANASJIM/rdc-cli",
     "date": "2026-12-11T03:41:59Z",
     "kind": "收藏",
@@ -14,13 +22,5 @@
     "subject": "paralume-translator",
     "text": "perf: dispatch translation batches during page extraction",
     "url": "https://github.com/Lazarus-glhf/paralume-translator/commit/0085c327e0deab7fc40d908106c587b0e9ce00c3"
-  },
-  {
-    "repo": "liuzhao1225/YouDub-Desktop",
-    "date": "2026-12-09T12:16:48Z",
-    "kind": "收藏",
-    "subject": "YouDub-Desktop",
-    "text": "Open-source AI video localization and dubbing for YouTube/Bilibili: speech recognition, subtitle translation, voice cloning, audio mixing and rendering. 开源 AI 视频翻译配音工具。",
-    "url": "https://github.com/liuzhao1225/YouDub-Desktop"
   }
 ]
