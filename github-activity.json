@@ -1,26 +1,26 @@
 [
   {
-    "repo": "maxazure/video-editing-skill",
-    "date": "2026-12-15T02:06:25Z",
+    "repo": "acidicoala/smoke",
+    "date": "2026-12-15T12:14:07Z",
     "kind": "收藏",
-    "subject": "video-editing-skill",
-    "text": "OpenClaw/Codex Skill: Auto video editing for talk/vlog videos — speech recognition, sentence splitting, subtitle burning, and clip merging",
-    "url": "https://github.com/maxazure/video-editing-skill"
+    "subject": "smoke",
+    "text": "收藏了 acidicoala/smoke",
+    "url": "https://github.com/acidicoala/smoke"
   },
   {
-    "repo": "shinyobjectz/raea",
-    "date": "2026-12-15T01:56:55Z",
+    "repo": "yutto-dev/yutto",
+    "date": "2026-12-15T12:02:37Z",
     "kind": "收藏",
-    "subject": "raea",
-    "text": "Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games as React and TypeScript, rendered on your own GPU. Rust + Bevy, macOS, Linux and Windows.",
-    "url": "https://github.com/shinyobjectz/raea"
+    "subject": "yutto",
+    "text": ":ice_cube: 一个可爱且任性的 B 站视频下载器",
+    "url": "https://github.com/yutto-dev/yutto"
   },
   {
-    "repo": "wrong-nebula/sculta",
-    "date": "2026-12-14T14:07:56Z",
+    "repo": "tobi/qmd",
+    "date": "2026-12-15T11:59:10Z",
     "kind": "收藏",
-    "subject": "sculta",
-    "text": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
-    "url": "https://github.com/wrong-nebula/sculta"
+    "subject": "qmd",
+    "text": "mini cli search engine for your docs, knowledge bases, meeting notes, whatever. Tracking current sota approaches while being all local",
+    "url": "https://github.com/tobi/qmd"
   }
 ]
