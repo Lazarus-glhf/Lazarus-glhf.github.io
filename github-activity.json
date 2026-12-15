@@ -1,26 +1,26 @@
 [
   {
+    "repo": "maxazure/video-editing-skill",
+    "date": "2026-12-15T02:06:25Z",
+    "kind": "收藏",
+    "subject": "video-editing-skill",
+    "text": "OpenClaw/Codex Skill: Auto video editing for talk/vlog videos — speech recognition, sentence splitting, subtitle burning, and clip merging",
+    "url": "https://github.com/maxazure/video-editing-skill"
+  },
+  {
+    "repo": "shinyobjectz/raea",
+    "date": "2026-12-15T01:56:55Z",
+    "kind": "收藏",
+    "subject": "raea",
+    "text": "Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games as React and TypeScript, rendered on your own GPU. Rust + Bevy, macOS, Linux and Windows.",
+    "url": "https://github.com/shinyobjectz/raea"
+  },
+  {
     "repo": "wrong-nebula/sculta",
     "date": "2026-12-14T14:07:56Z",
     "kind": "收藏",
     "subject": "sculta",
     "text": "A 1.2 MB pure-Rust 3D modeling engine for AI agents, an independent alternative to headless Blender: B-rep modeling, CLI, and MCP server",
     "url": "https://github.com/wrong-nebula/sculta"
-  },
-  {
-    "repo": "BANANASJIM/rdc-cli",
-    "date": "2026-12-11T03:41:59Z",
-    "kind": "收藏",
-    "subject": "rdc-cli",
-    "text": "Scriptable CLI for RenderDoc captures — built for terminal workflows, CI pipelines, and AI agents",
-    "url": "https://github.com/BANANASJIM/rdc-cli"
-  },
-  {
-    "repo": "Lazarus-glhf/paralume-translator",
-    "date": "2026-12-10T10:09:14Z",
-    "kind": "推送",
-    "subject": "paralume-translator",
-    "text": "perf: dispatch translation batches during page extraction",
-    "url": "https://github.com/Lazarus-glhf/paralume-translator/commit/0085c327e0deab7fc40d908106c587b0e9ce00c3"
   }
 ]
