@@ -1,5 +1,13 @@
 [
   {
+    "repo": "nanocle/Charakuru",
+    "date": "2026-12-18T02:11:21Z",
+    "kind": "收藏",
+    "subject": "Charakuru",
+    "text": "收藏了 nanocle/Charakuru",
+    "url": "https://github.com/nanocle/Charakuru"
+  },
+  {
     "repo": "acidicoala/smoke",
     "date": "2026-12-15T12:14:07Z",
     "kind": "收藏",
@@ -14,13 +22,5 @@
     "subject": "yutto",
     "text": ":ice_cube: 一个可爱且任性的 B 站视频下载器",
     "url": "https://github.com/yutto-dev/yutto"
-  },
-  {
-    "repo": "tobi/qmd",
-    "date": "2026-12-15T11:59:10Z",
-    "kind": "收藏",
-    "subject": "qmd",
-    "text": "mini cli search engine for your docs, knowledge bases, meeting notes, whatever. Tracking current sota approaches while being all local",
-    "url": "https://github.com/tobi/qmd"
   }
 ]
