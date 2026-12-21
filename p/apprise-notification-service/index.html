@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+    <head><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'><meta name='description' content="介绍如何使用 Apprise 为不同消息来源提供统一通知接口，并按来源、配置和标签将消息路由到指定接收端。">
+<title>用 Apprise 构建统一通知服务：多来源接入与终端路由</title>
+
+
+<link rel="canonical" href="https://lazarus-glhf.github.io/p/apprise-notification-service/">
+<link rel="stylesheet" href="/font/lxgw-wenkai/1.501.0/regular.css">
+<style>
+    @font-face {
+        font-family: 'JetBrains Mono';
+        src: url(/font/JetBrainsMono/JetBrainsMono.woff2) format('woff2');
+        font-weight: 100 800;
+        font-style: normal;
+        font-display: swap;
+    }
+    @font-face {
+        font-family: 'JetBrains Mono';
+        src: url(/font/JetBrainsMono/JetBrainsMono-Italic.woff2) format('woff2');
+        font-weight: 100 800;
+        font-style: italic;
+        font-display: swap;
+    }
+</style>
+
+<link rel="stylesheet" href="/scss/style.min.610f902b3fefb2906241e10fba64cc1c1fb58c9afc7a7373dd8c73ac2b82cda6.css">
+<link rel="stylesheet" href="/css/site-gradient.min.7dbf187d63dcb0c822949eab28a69c95ed7c170fbcdd5f9fbfd1c765e098b0b7.css"><meta property='og:title' content="用 Apprise 构建统一通知服务：多来源接入与终端路由">
+<meta property='og:description' content="介绍如何使用 Apprise 为不同消息来源提供统一通知接口，并按来源、配置和标签将消息路由到指定接收端。">
+<meta property='og:url' content='https://lazarus-glhf.github.io/p/apprise-notification-service/'>
+<meta property='og:site_name' content='Lazarus&#39;s Blog'>
+<meta property='og:type' content='article'><meta property='article:section' content='Post' /><meta property='article:tag' content='Apprise' /><meta property='article:tag' content='通知服务' /><meta property='article:tag' content='消息路由' /><meta property='article:tag' content='运维' /><meta property='article:published_time' content='2026-12-22T00:00:00&#43;08:00'/><meta property='article:modified_time' content='2026-12-22T03:38:16&#43;08:00'/><meta property='og:image' content='https://lazarus-glhf.github.io/p/apprise-notification-service/apprise-routing.svg' />
+<meta name="twitter:title" content="用 Apprise 构建统一通知服务：多来源接入与终端路由">
+<meta name="twitter:description" content="介绍如何使用 Apprise 为不同消息来源提供统一通知接口，并按来源、配置和标签将消息路由到指定接收端。"><meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content='https://lazarus-glhf.github.io/p/apprise-notification-service/apprise-routing.svg' />
+    <link rel="shortcut icon" href="/blog-avatar-32.png" />
+
+<script defer src="https://cloud.umami.is/script.js" data-website-id="89c9cc18-3cbe-43d9-89a0-bfd85e1b4fd3"></script>
+
+
+    </head>
+    <body class="
+    article-page
+    ">
+    <script>
+        (function() {
+            const colorSchemeKey = 'StackColorScheme';
+            if(!localStorage.getItem(colorSchemeKey)){
+                localStorage.setItem(colorSchemeKey, "auto");
+            }
+        })();
+    </script><script>
+    (function() {
+        const colorSchemeKey = 'StackColorScheme';
+        const colorSchemeItem = localStorage.getItem(colorSchemeKey);
+        const supportDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches === true;
+
+        if (colorSchemeItem == 'dark' || colorSchemeItem === 'auto' && supportDarkMode) {
+            
+
+            document.documentElement.dataset.scheme = 'dark';
+        } else {
+            document.documentElement.dataset.scheme = 'light';
+        }
+    })();
+</script>
+<div class="container main-container flex on-phone--column extended"><aside class="sidebar left-sidebar sticky ">
+    <button class="hamburger hamburger--spin" type="button" id="toggle-menu" aria-controls="main-menu" aria-expanded="false" aria-label="切换菜单">
+        <span class="hamburger-box">
+            <span class="hamburger-inner"></span>
+        </span>
+    </button>
+
+    <header>
+        <figure class="site-avatar">
+                <a href="/">
+                    <img src="/img/avatar.jpg"
+                        width="130"
+                        height="130"
+                        class="site-logo"
+                        loading="lazy"
+                        alt="Avatar">
+                </a>
+                
+                    <span class="emoji">🤨</span>
+                
+            </figure>
+        
+
+        <div class="site-meta">
+            <h1 class="site-name"><a href="/">Lazarus&#39;s Blog</a></h1>
+            <h2 class="site-description">Do it, then do it right, then do it better.</h2>
+        </div>
+    </header><ol class="menu-social">
+            
+                <li>
+                    <a
+                        href='https://space.bilibili.com/3546379821517316'
+                        rel="me"
+                        title="Bilibili"
+                    >
+                        
+                        
+                            <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734776558704" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="2182" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M983.76013808 897.73514288l-0.03535825-612.89840292 0.03425328-2.19441997c0.07734613-5.83631735 0.20220486-18.79179274-7.33020244-26.4468489-3.29162995-3.32477828-9.13678686-10.46714017-18.41058686-10.46714016H627.63870478l137.07942653-194.80394211c8.17659001-11.79086377 5.22307312-26.39160166-6.57884012-34.56156199-11.79638851-8.16333067-27.98935155-7.61196332-36.15599706 4.18774l-157.54742024 225.17665915H511.95321548c-1.4839406 0-3.0850053 0.70053486-4.90484904-0.26408176L229.30396814 99.25024564c-12.66045518-6.73574226-28.3970761-1.13809293-35.14828757 11.5334117-6.73795214 12.67039967-1.93917777 25.61261572 10.74116639 32.3583025l197.99502212 102.58637109H80.57621569c-17.8713739 0-35.35712211 20.94422482-35.35712212 38.85427178v610.71061261c0 17.90783706 17.48574825 34.50741973 35.35712212 34.50741972h68.80158512c3.4164887 18.09015293 15.11564207 45.18118451 25.5496339 56.02621573 14.5289165 15.11564207 33.72180412 23.12207062 51.32136161 23.12207062h0.03867308c20.13540537 0 41.39232951-8.96994021 56.87149834-25.55294875 9.97764969-10.67818458 21.37183836-35.50518468 25.42919492-53.59644254h412.52001534c3.40764913 18.09125786 15.11564207 45.18339441 25.53968939 56.02732067 14.53886099 15.11564207 33.73064368 23.12207062 51.32246658 23.12207062h0.06740161c20.11551635 0 41.36360094-8.96994021 56.84276978-25.55294875 9.97764969-10.67818458 21.37073342-35.50518468 25.4358246-53.59644254h77.7030188c9.27269504 0 15.11785195-4.96783091 18.41058685-8.29371412 7.53240731-7.64842648 7.40754857-17.92441124 7.33020247-23.7706731zM254.66686639 954.91050099c-9.71135806 10.3864792-21.01936105 11.07375474-28.37055744 11.07375473h-0.00883955c-5.55787132 0-15.20182774-0.89942489-23.26460847-9.27600987-5.53135264-5.7457119-11.66379516-20.12325099-14.35765008-26.90540093h80.13058208c-3.18224043 6.78435982-8.96110066 19.57630342-14.12892654 25.10765607z m571.73037721-0.00110494c-9.712463 10.38868908-21.01936105 11.07375474-28.35950802 11.07375471h-0.02872855c-5.55787132 0-15.19298821-0.89942489-23.26902825-9.27600987-5.52030319-5.7457119-11.65164076-20.12214602-14.33444623-26.9054009h80.11842769c-3.18003054 6.78325487-8.96883529 19.57630342-14.12671664 25.10765606z m115.46560528-66.94417329h-75.48208016c-1.2662665 0-2.59109508-0.40219985-3.93139287-0.40219982-1.3723412 0-2.71263898 0.40219985-4.00873899 0.40219982H743.07668645c-0.92373367 0-1.82536848-0.35468722-2.77783071-0.39115037-1.5612867-0.04640767-3.06732619 0.3911504-4.51369867 0.39115037H81.40271425V287.56374321h860.46013463v600.40037462z" fill="currentColor" p-id="2183"></path><path d="M878.87879702 386.65627951c1.00770946-4.11149883 3.9247632-14.60957746-2.84191748-23.19941674-4.18884496-5.3545615-9.90582829-9.1820896-17.12885111-9.1820896H178.20470037c-12.97646933 0-35.74495767 11.33231179-35.74495767 32.67210673v415.90667055c0 25.07229782 23.71211102 30.83679377 35.74495767 30.83679377h680.704433c6.7291126 0 13.01182754-1.33145824 17.170839-6.3777402 7.15009649-8.67381507 2.83307795-18.25589461 1.7391828-23.81155604-0.12485874-0.72594859-2.66402142-0.86075184-2.66733625-0.86075184v0.10607469-0.10607469l2.23972269-414.56747767 1.48725541-1.41653897z m-45.56349532 404.06718916H191.11376807l0.05524725-400.26617978H833.3153017v400.26617978z" fill="currentColor" p-id="2184"></path><path d="M374.36219961 491.14868l-130.74809401 62.53102458c-9.71798771 4.64518708-13.81180745 16.28025368-9.17766982 25.98608699 3.3424574 7.0020339 10.33123198 11.09585363 17.59071798 11.09585364a19.41387655 19.41387655 0 0 0 8.39978881-1.92039372l130.74588412-62.52881466c9.72019762-4.64850191 13.8228569-16.28246356 9.17656486-25.99161172-4.65181675-9.71467288-16.29572289-13.8526904-25.98719194-9.17214511zM782.75635183 565.1943322l-144.548852-88.51711154c-9.15778082-5.61643337-21.17405329-2.74468237-26.80927074 6.44624675-5.61753832 9.17545992-2.74136754 21.17736812 6.45508634 26.79711634l144.55216685 88.52263628a19.40835181 19.40835181 0 0 0 10.14560127 2.86622627c6.57994507 0 12.97646933-3.30378435 16.65924967-9.31247304 5.61753832-9.1820896 2.73363293-21.18178789-6.45287644-26.80264106zM646.64154193 627.29442835c-10.77762958 0-19.48790783 8.72685241-19.48790783 19.4890128 0 30.35282803-19.50558696 64.15639807-47.47394457 64.15639805-20.05805925 0-38.11727372-25.13196483-44.75467591-47.58885879-1.73034322-5.8694657-2.73031809-11.55993035-2.73031809-16.56753926 0-10.07709471-7.67384022-18.26915394-17.48022351-19.28680793-9.82295745 1.01765398-17.49679768 9.21192309-17.49679764 19.28680793 0 5.84184208-0.74362772 11.78754894-2.09387002 17.60950201-5.7335575 24.48115246-22.79169219 46.54800098-45.38338937 46.54800098-25.29439168 0-47.4772594-39.98131525-47.4772594-64.15639805 0-10.76216036-8.72906232-19.48790783-19.49564243-19.48790784-10.7555307 0-19.48790783 8.72574747-19.48790784 19.48790784 0 41.06084612 34.48200599 103.1388434 86.46191459 103.13884339 28.65342326 0 51.37771381-15.48358861 66.35413287-37.44325751 15.16204973 21.26244884 37.0786258 37.44325751 63.58293182 37.44325751 53.39644758 0 86.45859978-53.5356706 86.45859976-103.13884339 0-10.76216036-8.72022275-19.48901276-19.49564243-19.48901277z" fill="currentColor" p-id="2185"></path></svg>
+                        
+                    </a>
+                </li>
+            
+                <li>
+                    <a
+                        href='https://github.com/Lazarus-glhf'
+                        rel="me"
+                        title="GitHub"
+                    >
+                        
+                        
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-brand-github" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
+  <path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" />
+</svg>
+
+
+
+                        
+                    </a>
+                </li>
+            
+        </ol><ol class="menu" id="main-menu">
+        
+        
+        
+        <li >
+            <a href='/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-home" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <polyline points="5 12 3 12 12 3 21 12 19 12" />
+  <path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7" />
+  <path d="M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" />
+</svg>
+
+
+
+                
+                <span>主页</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/about/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-user" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="7" r="4" />
+  <path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" />
+</svg>
+
+
+
+                
+                <span>About</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/archives/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-archive" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <rect x="3" y="4" width="18" height="4" rx="2" />
+  <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
+  <line x1="10" y1="12" x2="14" y2="12" />
+</svg>
+
+
+
+                
+                <span>Archives</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/search/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-search" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="10" cy="10" r="7" />
+  <line x1="21" y1="21" x2="15" y2="15" />
+</svg>
+
+
+
+                
+                <span>Search</span>
+            </a>
+        </li>
+        
+        
+        <li >
+            <a href='/links/' >
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-link" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M10 14a3.5 3.5 0 0 0 5 0l4 -4a3.5 3.5 0 0 0 -5 -5l-.5 .5" />
+  <path d="M14 10a3.5 3.5 0 0 0 -5 0l-4 4a3.5 3.5 0 0 0 5 5l.5 -.5" />
+</svg>
+
+
+
+                
+                <span>Links</span>
+            </a>
+        </li>
+        
+        <li class="menu-bottom-section">
+            <ol class="menu">
+
+                
+                    <li>
+                        <button type="button" id="dark-mode-toggle" aria-pressed="false">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-left" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="8" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-toggle-right" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="16" cy="12" r="2" />
+  <rect x="2" y="6" width="20" height="12" rx="6" />
+</svg>
+
+
+
+                            <span>暗色模式</span>
+                        </button>
+                    </li>
+                
+            </ol>
+        </li>
+    </ol>
+</aside>
+    <aside class="sidebar right-sidebar sticky">
+        
+            
+                
+    <section class="widget archives">
+        <div class="widget-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-hash" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <line x1="5" y1="9" x2="19" y2="9" />
+  <line x1="5" y1="15" x2="19" y2="15" />
+  <line x1="11" y1="4" x2="7" y2="20" />
+  <line x1="17" y1="4" x2="13" y2="20" />
+</svg>
+
+
+
+        </div>
+        <h2 class="widget-title section-title">目录</h2>
+
+        <div class="widget--toc">
+            <nav class="toc-nav" id="TableOfContents" aria-label="目录">
+                
+  <ul>
+    <li><a href="#三端架构与部署边界">三端架构与部署边界</a></li>
+    <li><a href="#消息发送端采集事件与提交请求">消息发送端：采集事件与提交请求</a>
+      <ul>
+        <li><a href="#从业务事件生成标准消息">从业务事件生成标准消息</a></li>
+        <li><a href="#事件钩子接入">事件钩子接入</a></li>
+        <li><a href="#轮询执行记录">轮询执行记录</a></li>
+        <li><a href="#固定格式的-webhook-接入">固定格式的 Webhook 接入</a></li>
+        <li><a href="#发送结果与重试策略">发送结果与重试策略</a></li>
+      </ul>
+    </li>
+    <li><a href="#云服务器端部署入口管理来源与投递目标">云服务器端：部署入口、管理来源与投递目标</a>
+      <ul>
+        <li><a href="#容器和网络拓扑">容器和网络拓扑</a></li>
+        <li><a href="#公网入口与请求校验">公网入口与请求校验</a></li>
+        <li><a href="#为固定格式的请求补充字段映射">为固定格式的请求补充字段映射</a></li>
+        <li><a href="#在云端登记飞书目标">在云端登记飞书目标</a></li>
+        <li><a href="#通过-notifyctl-管理来源">通过 notifyctl 管理来源</a></li>
+        <li><a href="#创建操作超时后如何判断是否生效">创建操作超时后如何判断是否生效</a></li>
+        <li><a href="#按标签选择目标">按标签选择目标</a></li>
+        <li><a href="#新增来源和更换接收渠道">新增来源和更换接收渠道</a></li>
+      </ul>
+    </li>
+    <li><a href="#消息接收端飞书群自定义机器人的配置与投递">消息接收端：飞书群自定义机器人的配置与投递</a>
+      <ul>
+        <li><a href="#在飞书桌面端创建群机器人">在飞书桌面端创建群机器人</a></li>
+        <li><a href="#独立验证接收端">独立验证接收端</a></li>
+        <li><a href="#从标准消息到飞书文本消息">从标准消息到飞书文本消息</a></li>
+        <li><a href="#接口响应群消息和客户端提醒">接口响应、群消息和客户端提醒</a></li>
+      </ul>
+    </li>
+    <li><a href="#三端联调与故障定位">三端联调与故障定位</a>
+      <ul>
+        <li><a href="#各端的验证结果">各端的验证结果</a></li>
+        <li><a href="#按故障位置排查">按故障位置排查</a></li>
+      </ul>
+    </li>
+    <li><a href="#维护时各端需要变更的内容">维护时各端需要变更的内容</a></li>
+  </ul>
+
+            </nav>
+        </div>
+    </section>
+
+            
+        
+    </aside>
+
+
+            <main class="main full-width">
+    <article class="has-image main-article">
+    <header class="article-header">
+    <div class="article-image">
+        <a href="/p/apprise-notification-service/">
+            <img alt="Featured image of post 用 Apprise 构建统一通知服务：多来源接入与终端路由" loading="lazy" sizes="(max-width: 767px) calc(100vw - 30px), (max-width: 1023px) 700px, (max-width: 1279px) 950px, 1232px" src="/p/apprise-notification-service/apprise-routing.svg">
+        </a>
+    </div>
+    
+
+    <div class="article-details">
+    
+    <header class="article-category">
+        
+            
+            
+            
+            <a href="/categories/%E5%B7%A5%E5%85%B7%E9%85%8D%E7%BD%AE/" style="background-color: hsl(142, 60%, 84%); color: hsl(142, 60%, 15%);">
+                工具配置
+            </a>
+        
+    </header>
+    
+
+    <div class="article-title-wrapper">
+        <h2 class="article-title">
+            <a href="/p/apprise-notification-service/">用 Apprise 构建统一通知服务：多来源接入与终端路由</a>
+        </h2>
+
+        
+        <h3 class="article-subtitle">介绍如何使用 Apprise 为不同消息来源提供统一通知接口，并按来源、配置和标签将消息路由到指定接收端。</h3>
+        
+    </div>
+
+    
+    
+    
+    
+    
+
+    
+    <footer class="article-meta">
+        
+            <div class="inline-meta">
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-calendar-time" width="56" height="56" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <path d="M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4" />
+  <circle cx="18" cy="18" r="4" />
+  <path d="M15 3v4" />
+  <path d="M7 3v4" />
+  <path d="M3 11h16" />
+  <path d="M18 16.496v1.504l1 1" />
+</svg>
+                    <time class="article-time--published" datetime='2026-12-22T00:00:00&#43;08:00'>12月 22, 2026</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-time--reading">阅读时长: 16 分钟</time>
+                
+
+                
+                    <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+                    <time class="article-lastmod" datetime='2026-12-22T03:38:16&#43;08:00'>
+                        12月 22, 2026 03:38 &#43;0800
+                    </time>
+                
+
+                
+                    <?xml version="1.0" standalone="no"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd"><svg t="1734693019775" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1619" xmlns:xlink="http://www.w3.org/1999/xlink" width="200" height="200"><path d="M935.393882 172.092235l-84.510117-84.570353c-34.032941-34.093176-93.665882-34.093176-127.819294 0l-545.551059 545.611294-103.725177 318.524236 316.114824-106.315294 545.430588-545.490824a90.352941 90.352941 0 0 0 0.060235-127.759059zM186.368 800.768l38.851765-119.205647 116.495059 116.555294-118.241883 39.755294-37.104941-37.104941z m75.956706-167.213176l330.87247-330.872471 127.156706 127.096471-330.932706 330.932705-127.09647-127.156705z m373.458823-373.519059l43.91153-43.91153 127.156706 127.096471-43.91153 43.911529-127.156706-127.09647z m257.024-2.770824l-43.369411 43.369412-127.156706-127.096471 43.369412-43.429647a30.840471 30.840471 0 0 1 42.586352 0l84.510118 84.570353a30.117647 30.117647 0 0 1 0.060235 42.586353z" p-id="1620" fill="#8a8a8a"></path></svg>
+                    <span class="article-words">7551 字</span>
+                
+            </div>
+        
+
+        
+
+        
+    </footer>
+    
+</div>
+</header>
+
+    
+    <aside class="article-toc mobile-toc">
+        <details>
+            <summary>
+                <div class="article-toc-title">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M9 6l6 6l-6 6" /></svg>
+                    <span>目录</span>
+                </div>
+            </summary>
+            <nav class="toc-nav" aria-label="目录">
+                
+  <ul>
+    <li><a href="#三端架构与部署边界">三端架构与部署边界</a></li>
+    <li><a href="#消息发送端采集事件与提交请求">消息发送端：采集事件与提交请求</a>
+      <ul>
+        <li><a href="#从业务事件生成标准消息">从业务事件生成标准消息</a></li>
+        <li><a href="#事件钩子接入">事件钩子接入</a></li>
+        <li><a href="#轮询执行记录">轮询执行记录</a></li>
+        <li><a href="#固定格式的-webhook-接入">固定格式的 Webhook 接入</a></li>
+        <li><a href="#发送结果与重试策略">发送结果与重试策略</a></li>
+      </ul>
+    </li>
+    <li><a href="#云服务器端部署入口管理来源与投递目标">云服务器端：部署入口、管理来源与投递目标</a>
+      <ul>
+        <li><a href="#容器和网络拓扑">容器和网络拓扑</a></li>
+        <li><a href="#公网入口与请求校验">公网入口与请求校验</a></li>
+        <li><a href="#为固定格式的请求补充字段映射">为固定格式的请求补充字段映射</a></li>
+        <li><a href="#在云端登记飞书目标">在云端登记飞书目标</a></li>
+        <li><a href="#通过-notifyctl-管理来源">通过 notifyctl 管理来源</a></li>
+        <li><a href="#创建操作超时后如何判断是否生效">创建操作超时后如何判断是否生效</a></li>
+        <li><a href="#按标签选择目标">按标签选择目标</a></li>
+        <li><a href="#新增来源和更换接收渠道">新增来源和更换接收渠道</a></li>
+      </ul>
+    </li>
+    <li><a href="#消息接收端飞书群自定义机器人的配置与投递">消息接收端：飞书群自定义机器人的配置与投递</a>
+      <ul>
+        <li><a href="#在飞书桌面端创建群机器人">在飞书桌面端创建群机器人</a></li>
+        <li><a href="#独立验证接收端">独立验证接收端</a></li>
+        <li><a href="#从标准消息到飞书文本消息">从标准消息到飞书文本消息</a></li>
+        <li><a href="#接口响应群消息和客户端提醒">接口响应、群消息和客户端提醒</a></li>
+      </ul>
+    </li>
+    <li><a href="#三端联调与故障定位">三端联调与故障定位</a>
+      <ul>
+        <li><a href="#各端的验证结果">各端的验证结果</a></li>
+        <li><a href="#按故障位置排查">按故障位置排查</a></li>
+      </ul>
+    </li>
+    <li><a href="#维护时各端需要变更的内容">维护时各端需要变更的内容</a></li>
+  </ul>
+
+            </nav>
+        </details>
+    </aside>
+    
+
+    <section class="article-content">
+    
+    <p>本系统基于 Apprise API 构建，为不同消息来源提供统一的 HTTPS 接口。应用和脚本可以直接提交 JSON 消息。使用其他协议或固定消息格式的来源，可通过适配器接入。</p>
+<p>服务端按来源管理访问凭据和投递配置。收到请求后，Apprise 验证来源凭据，根据请求路径中的配置 ID 读取目标列表，再根据消息标签选择目标，调用相应的通知插件完成投递。</p>
+<h2 id="三端架构与部署边界">三端架构与部署边界
+</h2><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>位置</th>
+					<th>运行或配置的组件</th>
+					<th>负责的工作</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>消息发送端</td>
+					<td>应用、脚本、事件钩子、轮询器</td>
+					<td>识别事件，筛选可外发字段，携带来源凭据提交请求</td>
+			</tr>
+			<tr>
+					<td>云服务器端</td>
+					<td>Caddy、Apprise API、通知插件、<code>notifyctl</code></td>
+					<td>校验请求，管理来源和目标，匹配标签，调用接收渠道的接口</td>
+			</tr>
+			<tr>
+					<td>消息接收端</td>
+					<td>接收平台、群机器人、客户端</td>
+					<td>校验渠道规则，将消息写入目标会话，按成员设置显示提醒</td>
+			</tr>
+	</tbody>
+</table></div>
+<pre class="mermaid" style="visibility:hidden">flowchart TB
+  subgraph SRC["消息发送端 · 业务主机"]
+    B["应用与脚本"]
+    E["事件钩子与轮询器"]
+    W["固定格式 Webhook"]
+  end
+  B --> CF["Cloudflare · HTTPS 代理与限流"]
+  E --> CF
+  W --> CF
+  subgraph VM["云服务器端 · 腾讯云主机"]
+    C["Caddy · 路由与字段适配"]
+    A["Apprise API · 认证与标签匹配"]
+    T["通知插件 · 构造目标请求"]
+    N["notifyctl · 来源管理"]
+    C --> A --> T
+    N -.->|本机管理| A
+  end
+  CF --> C
+  subgraph DST["消息接收端 · 平台与客户端"]
+    G["群机器人"] --> U["目标群与成员客户端"]
+    M["邮件或其他 Webhook（可选）"]
+  end
+  T -->|HTTPS POST| G
+  T -.-> M</pre><p>Cloudflare 是云主机前的托管代理。图中的实线表示当前消息路径，虚线表示管理操作或可选目标。已部署的接收渠道为飞书群自定义机器人。邮件与其他 Webhook 用于说明 Apprise 的路由能力。</p>
+<p><strong>初次部署与日常投递的顺序不同。</strong> 初次部署先在接收平台创建目标，再在云服务器上配置路由、创建来源，最后给发送程序分发专属凭据。日常消息从发送端进入云服务器，经目标插件交给接收平台。下文按日常消息流向说明各端实现。</p>
+<h2 id="消息发送端采集事件与提交请求">消息发送端：采集事件与提交请求
+</h2><h3 id="从业务事件生成标准消息">从业务事件生成标准消息
+</h3><p>假设备份程序使用来源名 <code>backup</code>，当夜间任务以退出码 2 结束时，脚本向 <code>https://notify.example.com/notify/app-backup</code> 发送一条 HTTPS POST 请求。以下 JSON 来自配套客户端的离线构造结果。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;title&#34;</span><span class="p">:</span> <span class="s2">&#34;Notify | backup · 备份失败&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;body&#34;</span><span class="p">:</span> <span class="s2">&#34;Notify [backup] 夜间备份失败，退出码 2。请查看任务日志。&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;tag&#34;</span><span class="p">:</span> <span class="s2">&#34;mobile&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;format&#34;</span><span class="p">:</span> <span class="s2">&#34;text&#34;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>三个容易混淆的值分别解决不同的问题。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>值</th>
+					<th>由谁使用</th>
+					<th>作用</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>app-backup</code></td>
+					<td>Apprise API</td>
+					<td>URL 中的配置 ID，确定要加载哪一份服务端配置，访问时还要验证来源凭据</td>
+			</tr>
+			<tr>
+					<td><code>mobile</code></td>
+					<td>Apprise 标签匹配逻辑</td>
+					<td>在这份配置中筛选目标。名称由部署者定义，不限定设备类型</td>
+			</tr>
+			<tr>
+					<td><code>Notify</code></td>
+					<td>当前选用的接收渠道</td>
+					<td>满足接收端设置的关键词校验。它不参与身份认证，也不决定路由</td>
+			</tr>
+	</tbody>
+</table></div>
+<p><code>format</code> 取 <code>text</code> 表示纯文本。标题和正文由来源填写，显示在消息里的 <code>[backup]</code> 无法单独证明调用方身份。日志、文件路径和异常堆栈可留在来源系统，通知里保留定位问题所需的信息。</p>
+<p>脚本可复用 Python 标准库客户端 <code>examples/send.py</code>。它检查凭据文件的所有者与权限，处理 JSON 转义，并将序列化后的消息限制在 12,000 字节以内。这个限制给入口的 <code>16KB</code> 上限留出了余量。</p>
+<p>发送程序通过 HTTPS 使用 Basic Auth。云端为示例来源生成的 <code>backup.netrc</code> 只交付给运行备份任务的账号，文件权限设为 <code>0600</code>。使用配套客户端前，将 <code>send.py</code> 的 <code>HOST</code> 设为通知服务域名，并确认凭据中的主机名与之相同。以下示例假设脚本已安装到 <code>~/bin/</code>，执行后会发送一条测试通知。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-bash" data-lang="bash"><span class="line"><span class="cl"><span class="nb">printf</span> <span class="s1">&#39;%s\n&#39;</span> <span class="s1">&#39;夜间备份失败，退出码 2。请查看任务日志。&#39;</span> <span class="p">|</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  python3 <span class="s2">&#34;</span><span class="nv">$HOME</span><span class="s2">/bin/send.py&#34;</span> backup <span class="s2">&#34;</span><span class="nv">$HOME</span><span class="s2">/.config/notify/backup.netrc&#34;</span> <span class="se">\
+</span></span></span><span class="line"><span class="cl">  --title <span class="s1">&#39;备份失败&#39;</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>脚本应分别记录备份结果与通知结果。假设备份退出码为 2，通知接口返回 HTTP 200，任务仍应以退出码 2 结束。否则，调度器可能把一次成功的告警误记为一次成功的备份。</p>
+<h3 id="事件钩子接入">事件钩子接入
+</h3><p>Hermes Gateway 的回复 Hook 在 <code>agent:start</code> 写入随机轮次标识，在 <code>agent:end</code> 校验标识、用户、讨论串范围和回复状态。只有符合范围且回复非空、未标记静默时，才交由工作线程异步发送。进程内按轮次去重 60 秒。</p>
+<p>这个 Hook 目前仅覆盖一名已核验用户和一条 Discord 讨论串。生成通知的函数不接受正文参数，只组装位置、链接和新回复状态，原始提问和完整回复留在来源端。这里的设计要点是把内容筛选放在序列化之前，避免将完整会话传到通知服务后再做删减。</p>
+<h3 id="轮询执行记录">轮询执行记录
+</h3><p>用户级 systemd 服务 <code>hermes-cron-notify.service</code> 每 15 秒只读查询 <code>executions.db</code>，选取已结束的 <code>completed</code>、<code>failed</code> 和 <code>unknown</code> 记录，再结合 <code>jobs.json</code> 核验任务归属。消息只包含任务别名或 ID、状态和结束时间。这个组件和回复 Hook 共用 <code>/notify/hermes</code> 及其凭据。</p>
+<p>去重使用执行 ID。同一个计划任务每天都有新的执行 ID，若直接用任务 ID 去重，第二天的提醒就会被跳过。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>状态</th>
+					<th>写入时机</th>
+					<th>后续行为</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>baseline</code></td>
+					<td>首次启动时记录已结束的执行</td>
+					<td>跳过历史，避免集中补发</td>
+			</tr>
+			<tr>
+					<td><code>skipped</code></td>
+					<td>暂停、归属不明或未通过白名单</td>
+					<td>恢复后不再发送该条</td>
+			</tr>
+			<tr>
+					<td><code>claimed</code></td>
+					<td>网络请求发出前写入本地状态文件</td>
+					<td>进程中断后不自动重发</td>
+			</tr>
+			<tr>
+					<td><code>sent</code> / <code>send_failed</code></td>
+					<td>客户端收到结果或请求异常</td>
+					<td>记录本次发送是否得到确认</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>这样处理会减少重复提醒，也会漏掉部分事件。例如进程写入 <code>claimed</code> 后、发出请求前退出，该次执行不会再次发送。一次性任务在两次轮询之间创建又删除，也可能因缺少可核验的归属信息而被跳过。</p>
+<h3 id="固定格式的-webhook-接入">固定格式的 Webhook 接入
+</h3><p>Orca IM Notify v0.3.2 使用 <code>summary</code> 存放内容，标准请求使用 <code>body</code>。插件允许自定义请求头，因此可以在 <code>/notify/app-orca</code> 上使用独立的来源凭据，并携带 <code>X-Notify-Format: summary-v1</code>。格式标记只选择映射规则。</p>
+<p>映射只能改变字段的用途。若摘要里已经包含终端输出或工作区信息，这些内容也可能被投递。应先在插件中限制摘要范围。对于只支持 SMTP、GET 或无法设置认证信息的来源，还需要能处理相应协议的适配器。</p>
+<h3 id="发送结果与重试策略">发送结果与重试策略
+</h3><p>配套脚本将非 HTML 的 HTTP 200 视为请求成功，用于排除代理返回的 HTML 页面。<code>send.py</code> 默认不自动重试。两个 Hermes 组件只在收到 429 后等待 12 秒，重试一次。超时发生时，下游可能已经接受了消息，立即重发可能造成重复通知。当前部署没有持久队列、统一幂等键或终端送达回执。</p>
+<h2 id="云服务器端部署入口管理来源与投递目标">云服务器端：部署入口、管理来源与投递目标
+</h2><h3 id="容器和网络拓扑">容器和网络拓扑
+</h3><p>Apprise API 运行在腾讯云主机，与原有 Caddy 共用 Docker 网络。外部来源直接请求云端域名，无需经过本地 Debian 主机和 FRP 隧道。即使运行 Hermes 的主机离线，其他来源仍能访问通知服务。</p>
+<p>在云主机的 <code>~/docker/apprise/</code> 中，<code>compose.yaml</code> 定义 Apprise 容器，<code>.env</code> 保存部署参数，<code>config/</code> 保存目标配置，<code>credentials/</code> 保存各来源凭据。以下是 Compose 配置中与网络、认证和渠道相关的节选，省略了管理员凭据、运行用户和资源限制等配置。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt"> 1
+</span><span class="lnt"> 2
+</span><span class="lnt"> 3
+</span><span class="lnt"> 4
+</span><span class="lnt"> 5
+</span><span class="lnt"> 6
+</span><span class="lnt"> 7
+</span><span class="lnt"> 8
+</span><span class="lnt"> 9
+</span><span class="lnt">10
+</span><span class="lnt">11
+</span><span class="lnt">12
+</span><span class="lnt">13
+</span><span class="lnt">14
+</span><span class="lnt">15
+</span><span class="lnt">16
+</span><span class="lnt">17
+</span><span class="lnt">18
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="nt">services</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">apprise</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l">caronc/apprise:2.4.0</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">container_name</span><span class="p">:</span><span class="w"> </span><span class="l">apprise-api</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">ports</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="s2">&#34;127.0.0.1:18080:8000&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span>- <span class="l">./config:/config</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">environment</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_STATEFUL_MODE</span><span class="p">:</span><span class="w"> </span><span class="l">simple</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_STATELESS_MODE</span><span class="p">:</span><span class="w"> </span><span class="l">disabled</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_AUTH_REQUIRED</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;yes&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_CONFIG_LOCK</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;yes&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_ADMIN</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;no&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_API_ONLY</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;yes&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_ALLOW_SERVICES</span><span class="p">:</span><span class="w"> </span><span class="l">feishu</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_ATTACH_SIZE</span><span class="p">:</span><span class="w"> </span><span class="s2">&#34;0&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">APPRISE_DEFAULT_FORMAT</span><span class="p">:</span><span class="w"> </span><span class="l">text</span><span class="w">
+</span></span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>simple</code> 模式将投递目标按配置 ID 保存在挂载目录中。容器使用单工作进程，资源上限为 0.5 CPU 和 512 MiB 内存。宿主机只在 <code>127.0.0.1:18080</code> 映射 API 端口，供本机运维和测试使用。</p>
+<p>Caddy 属于另一套 Compose 项目。在该项目的 <code>docker-compose.override.yml</code> 中为 Caddy 保留原网络，同时加入外部网络 <code>apprise_default</code>。容器间通过 <code>apprise-api:8000</code> 通信。Caddy 容器内的 <code>127.0.0.1</code> 指向自身，不能用来访问宿主机的回环端口。</p>
+<p>完整配置就绪后，在 <code>~/docker/apprise/</code> 下执行 <code>docker compose config --quiet</code> 校验配置，再用 <code>docker compose up -d</code> 启动服务。通过 <code>docker compose ps</code> 检查容器状态和回环端口映射。Caddy 所在项目单独应用网络配置，并在加载路由前验证 Caddyfile。</p>
+<h3 id="公网入口与请求校验">公网入口与请求校验
+</h3><p>Cloudflare 负责 DNS、HTTPS 代理和 <code>/notify/*</code> 的请求限流。示例规则按 IP 计数，10 秒内超过 10 次后阻断 10 秒。共用出口 IP 的多个来源共享这一额度。</p>
+<p>Caddy 不识别具体的来源名，只检查通用条件。以 <code>https://notify.example.com/notify/app-backup</code> 为例，请求满足以下条件才会放行。</p>
+<ul>
+<li>方法为 POST</li>
+<li><code>Content-Type</code> 以 <code>application/json</code> 开头</li>
+<li>查询串为空</li>
+<li>路径匹配 <code>^/notify/(hermes|app-[a-z0-9][a-z0-9_-]*)$</code></li>
+<li>请求体不超过 <code>16KB</code></li>
+</ul>
+<p>放行前，Caddy 会删除 Cookie 和所有 <code>X-Apprise-*</code> 请求头。其余路由一律返回 404，Apprise 自带的管理页面和配置接口也包括在内。早期规则只匹配 <code>/notify/hermes</code>，每增加一个来源都要修改并重载 Caddy。改为前缀规则后，符合现有格式的新来源可以复用原路由。</p>
+<p>认证由 Apprise 完成。每个来源有独立的 Basic Auth 凭据，经 HTTPS 传输。配置加锁后，调用方只能使用既定配置，无法通过请求改写投递目标。在这个例子里，<code>backup</code> 只持有自己的来源凭据，收件地址和渠道密钥保存在服务器。</p>
+<p>来源凭据隔离和收件人隔离是两项独立设置。多个来源可以持有不同凭据，同时向同一组人发送消息。需要分开可见范围时，应分别配置各来源获准使用的目标。</p>
+<h3 id="为固定格式的请求补充字段映射">为固定格式的请求补充字段映射
+</h3><p>带有 <code>X-Notify-Format: summary-v1</code> 的请求在 Caddy 的通知处理块内应用以下规则。标准 JSON 请求继续使用原有路径。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-caddyfile" data-lang="caddyfile"><span class="line"><span class="cl"><span class="gh">@summaryV1</span> <span class="gh">header</span> <span class="gh">X-Notify-Format</span> <span class="gh">summary-v1</span><span class="p">
+</span></span></span><span class="line"><span class="cl"><span class="k">rewrite</span> <span class="nd">@summaryV1</span> <span class="s">?:summary=body&amp;:title=Notify&amp;:tag=mobile&amp;:format=text</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>外部请求仍需满足查询串为空的限制。Caddy 在入口匹配通过后才向上游请求添加查询参数，由 Apprise 把 <code>summary</code> 映射为 <code>body</code>，并补上标题、标签和格式。这里复用了 Apprise 的字段映射能力，Caddy 无需解析 JSON。</p>
+<h3 id="在云端登记飞书目标">在云端登记飞书目标
+</h3><p>群管理员在飞书端创建机器人后，将 Webhook 通过受控渠道交给云端管理员。云端只需将 Webhook 路径中 <code>/hook/</code> 后的令牌写入 Apprise 的目标配置。以下两行展示同一个示例令牌在两端的表示方式，实际配置文件只包含第二行。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">https://open.feishu.cn/open-apis/bot/v2/hook/DEMO_ONLY
+</span></span><span class="line"><span class="cl">mobile=feishu://DEMO_ONLY
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>~/docker/apprise/config/mobile.cfg</code> 保存上面的单行模板。<code>mobile</code> 是标签，<code>feishu://</code> 选择 <code>NotifyFeishu</code> 插件。插件随 Apprise 运行，使用令牌构造出站 HTTPS 请求。云端无需再部署独立的飞书 Bot 容器，也无需为机器人开放入站回调。</p>
+<p>配置目录和凭据目录采用 <code>0700</code> 权限，<code>.env</code>、目标配置及 <code>.netrc</code> 采用 <code>0600</code>，容器运行用户必须能读取挂载配置。每份包含令牌的 <code>.cfg</code> 都应按凭据保护。发送程序只持有自己的来源账号。</p>
+<h3 id="通过-notifyctl-管理来源">通过 notifyctl 管理来源
+</h3><p><code>notifyctl</code> 是云主机上的 Python 命令行工具。管理操作经回环地址访问 Apprise，正常投递时无需运行它。以新增备份脚本为例，管理员可以按下表分步操作。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>操作</th>
+					<th>作用与验证范围</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>./notifyctl doctor</code> 和 <code>./notifyctl list</code></td>
+					<td>检查本机 API、认证、模板和已有来源，不发送消息</td>
+			</tr>
+			<tr>
+					<td><code>./notifyctl add backup</code></td>
+					<td>生成配置、独立的 <code>locked</code> 账号和随机密码</td>
+			</tr>
+			<tr>
+					<td><code>./notifyctl info backup</code></td>
+					<td>核对来源状态，只向调用方交付 <code>credentials/backup.netrc</code></td>
+			</tr>
+			<tr>
+					<td><code>./notifyctl test backup</code></td>
+					<td>经本机地址发送真实测试消息，不经过 Cloudflare 与 Caddy</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>还需从来源所在网络验证公网路径。暂停和恢复来源可以分别使用 <code>disable</code> 和 <code>enable</code>。<code>rotate</code> 立即替换来源密码，客户端必须同步更新。来源下线时，<code>remove</code> 要求显式确认。管理工具对保留的 Hermes 账号只开放查看和测试。</p>
+<h3 id="创建操作超时后如何判断是否生效">创建操作超时后如何判断是否生效
+</h3><p>v1.0.0 执行 <code>add orca</code> 时，对 <code>/status/app-orca</code> 的检查返回 504，而当时配置可能已经创建成功。早期测试直接调用 Django，没有经过镜像内置的 Nginx，因此没有覆盖到这一层。现有记录显示，<code>/status/</code> 的上游读超时为 2 秒，<code>/auth/</code> 为 120 秒。CPU 限额导致首次验证较慢只是一个假设，当时缺少日志，无法断言原因。</p>
+<p>v1.0.1 保留了管理员的 <code>/status</code> 预检，把来源凭据验证改为本机只读的 <code>GET /auth/&lt;id&gt;</code>，核对用户名、<code>assigned</code> 模式和 <code>locked</code> 权限。出现上述超时时，工具已经保留了 <code>credentials/.orca.pending</code>。升级后先用 <code>resume orca</code> 验证待处理凭据是否生效，再用 <code>info orca</code> 核对状态，最后用 <code>test orca</code> 验证发送。这样可以沿用原有凭据，不必重新执行 <code>add</code>。中断恢复流程在本地模拟中通过。</p>
+<p>代码、测试和部署脚本由私有 Git 仓库的 v1.0.1 标签管理。<code>.env</code>、<code>.netrc</code>、Webhook 地址、生产 Caddyfile、运行状态和日志都不入库。部署在云控制台手动完成，发布 Release 不会触发任何更新。</p>
+<h3 id="按标签选择目标">按标签选择目标
+</h3><p>假设备份程序需要把失败告警发给值班系统，把每日汇总发送到邮箱。管理员可以在该来源的 Apprise 配置中为两个目标分别设置标签。下面的地址使用保留域名，仅用于说明匹配规则。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">alerts=jsons://example.invalid/notify
+</span></span><span class="line"><span class="cl">reports=mailto://alerts@example.invalid
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>在隔离的 Apprise 2.4.0 Python 环境中，使用 <code>AppriseConfig</code> 解析这两行文本，再通过 <code>find(tag=...)</code> 查询目标，得到以下结果。</p>
+<div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>请求中的 <code>tag</code></th>
+					<th>匹配到的投递插件</th>
+					<th>目标数</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>alerts</code></td>
+					<td><code>NotifyJSON</code>，发送 HTTPS JSON 请求</td>
+					<td>1</td>
+			</tr>
+			<tr>
+					<td><code>reports</code></td>
+					<td><code>NotifyEmail</code>，发送邮件</td>
+					<td>1</td>
+			</tr>
+			<tr>
+					<td><code>unused</code></td>
+					<td>无匹配目标</td>
+					<td>0</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>这项离线测试只验证配置解析和标签匹配。实际发送还需要配置目标地址、认证参数和网络访问，并与接收端核对消息格式。<strong>标签负责选择目标，配置 ID 和来源凭据决定调用范围。</strong> 如果某个来源只允许向值班系统发送，就应只给它配置获准的目标。</p>
+<h3 id="新增来源和更换接收渠道">新增来源和更换接收渠道
+</h3><p>当前的 <code>mobile.cfg</code> 是创建来源时复制的模板。<code>notifyctl add backup</code> 会将其内容写入 <code>config/app-backup.cfg</code>。以后修改模板，已创建的配置会继续使用原来的地址。</p>
+<p>如果只更换同类接收地址，可以保留来源路径、账号和 <code>mobile</code> 标签，更新模板及各来源配置，逐一验证收件后再停用旧地址。<code>notifyctl</code> 在轮换凭据和恢复中断操作时还会比较来源文件与模板。两者不一致会中止操作，迁移时应检查已有来源，避免遗留旧配置。</p>
+<p>跨协议变更还需要处理两项限制。当前 Apprise 服务白名单只允许飞书，<code>notifyctl v1.0.1</code> 也只接受单行 <code>mobile=feishu://…</code> 模板。要引入邮件或 JSON Webhook，需要调整服务白名单、模板校验和已有目标配置。若不同来源需要不同目标集合，工具还要支持按来源校验配置。</p>
+<pre class="mermaid" style="visibility:hidden">flowchart TB
+  S{"要变更什么？"}
+  S -->|新增来源| A["检查模板与来源名"]
+  A --> B["创建配置和独立账号"]
+  B --> C["向来源分发专属凭据"]
+  S -->|更换目标| D{"现有协议和模板可用？"}
+  D -->|否| E["调整白名单和模板校验"]
+  D -->|是| F["更新模板和已有配置"]
+  E --> F
+  C --> G["本机测试目标投递"]
+  F --> G
+  G --> H["从来源网络发起请求并核对收件"]</pre><p>还有一种变化会影响调用方。要让备份失败和每日汇总分别选择 <code>alerts</code> 和 <code>reports</code>，请求必须携带不同的标签。当前示例客户端固定写入 <code>mobile</code>，需要让它接受受控的标签参数，或由来源侧的适配器按事件类型填写。只调整投递地址无法区分这两类事件。</p>
+<h2 id="消息接收端飞书群自定义机器人的配置与投递">消息接收端：飞书群自定义机器人的配置与投递
+</h2><p>接收端负责确定收件人、接收平台消息并向成员展示。本文以当前接入的飞书 Bot 为例。飞书群自定义机器人由飞书托管，只负责向目标群单向推送消息。云主机无需另行运行 bot 进程，也不必接收回调或开放命令入口，接收端的工作在飞书客户端内即可完成。</p>
+<h3 id="在飞书桌面端创建群机器人">在飞书桌面端创建群机器人
+</h3><ol>
+<li>由有权限的群成员打开目标群，确认收件人范围。群内成员可以看到投递到这里的所有来源消息。</li>
+<li>依次打开 <strong>设置 → 群机器人 → 添加机器人 → 自定义机器人</strong>，填写机器人名称。多个来源共用时可以使用中性名称，例如“系统通知”。</li>
+<li>在安全设置中添加自定义关键词 <code>Notify</code>。标准发送脚本在消息中加入该词，<code>summary-v1</code> 映射则将其放入标题。</li>
+<li>完成创建，复制平台生成的 Webhook 地址，保存在受控位置。将地址交给云端管理员配置 Apprise，无需向每个消息发送端分发。</li>
+</ol>
+<p>关键词用于内容过滤，无法证明调用方身份。Webhook 地址包含机器人令牌，不能出现在源代码、工单、截图或普通日志中。本文核对的 Apprise 2.4.0 飞书插件不生成签名字段。若组织要求签名校验，需采用支持签名的发送实现，并重新验证兼容性。</p>
+<h3 id="独立验证接收端">独立验证接收端
+</h3><p>在接入 Apprise 前，管理员可以从受控环境向机器人 Webhook 发送一次原生 HTTPS POST 请求，使用 <code>Content-Type: application/json</code> 和以下测试正文。这样可以单独检查群机器人及其关键词设置。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;msg_type&#34;</span><span class="p">:</span> <span class="s2">&#34;text&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;content&#34;</span><span class="p">:</span> <span class="p">{</span><span class="nt">&#34;text&#34;</span><span class="p">:</span> <span class="s2">&#34;Notify 接收端测试&#34;</span><span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p>先核对 HTTP 状态和响应体中的 <code>code</code>，再核对目标群。接收测试通过后，云端管理员配置 <code>mobile.cfg</code>，创建来源，并从云主机执行 <code>./notifyctl test backup</code>。两次测试分别覆盖接收端自身和云端到接收端的投递路径。</p>
+<h3 id="从标准消息到飞书文本消息">从标准消息到飞书文本消息
+</h3><p>前面的备份脚本提交 <code>title</code>、<code>body</code>、<code>tag</code> 和 <code>format</code>。在纯文本模式下，云端 <code>NotifyFeishu</code> 插件使用回车换行符 <code>\r\n</code> 连接非空标题与正文，写入 <code>content.text</code>。接收端收到的 JSON 结构如下。</p>
+<div class="highlight"><div class="chroma">
+<table class="lntable"><tr><td class="lntd">
+<pre tabindex="0" class="chroma"><code><span class="lnt">1
+</span><span class="lnt">2
+</span><span class="lnt">3
+</span><span class="lnt">4
+</span><span class="lnt">5
+</span><span class="lnt">6
+</span></code></pre></td>
+<td class="lntd">
+<pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;msg_type&#34;</span><span class="p">:</span> <span class="s2">&#34;text&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">  <span class="nt">&#34;content&#34;</span><span class="p">:</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nt">&#34;text&#34;</span><span class="p">:</span> <span class="s2">&#34;Notify | backup · 备份失败\r\nNotify [backup] 夜间备份失败，退出码 2。请查看任务日志。&#34;</span>
+</span></span><span class="line"><span class="cl">  <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span></code></pre></td></tr></table>
+</div>
+</div><p><code>tag</code> 已在云端完成路由选择，飞书根据 Webhook 定位目标群。消息里不包含来源的 Basic Auth 凭据。群成员也无法通过这条单向通知向来源系统下发命令。</p>
+<h3 id="接口响应群消息和客户端提醒">接口响应、群消息和客户端提醒
+</h3><p>飞书接口在返回 HTTP 200 时也可能带有非零 <code>code</code>，因此不能只依据状态码判断投递成功。验收时依次确认以下三项。</p>
+<ol>
+<li>响应体中的 <code>code</code> 为 0。</li>
+<li>消息出现在目标群中，内容与输入一致。</li>
+<li>需要接收通知的成员在客户端收到提醒。</li>
+</ol>
+<p>如果第三项未通过，应检查相关成员是否仍在群内并能看到消息，以及是否对该群开启了消息免打扰。对跨账号使用的客户端，还需检查其他账号的通知开关和系统通知权限。</p>
+<h2 id="三端联调与故障定位">三端联调与故障定位
+</h2><pre class="mermaid" style="visibility:hidden">sequenceDiagram
+  participant B as 发送端
+  participant A as 云端入口与 Apprise
+  participant F as 飞书群机器人
+  participant U as 成员客户端
+  B->>A: POST /notify/app-backup
+  A->>A: 校验来源并匹配 mobile
+  A->>F: HTTPS POST 文本消息
+  alt 接收平台接受
+    F-->>A: HTTP 200，code 为 0
+    A-->>B: 返回通知请求结果
+    F-->>U: 同步群消息
+    U->>U: 按通知设置展示提醒
+  else 接收平台拒绝
+    F-->>A: HTTP 错误或非零业务码
+    A-->>B: 返回投递失败结果
+  end</pre><p>图中以飞书作为接收渠道。发送端收到的 HTTP 响应来自 Apprise，飞书业务码由云端插件处理。客户端展示提醒有独立的时间和条件，图中顺序不代表对展示时间的保证。</p>
+<h3 id="各端的验证结果">各端的验证结果
+</h3><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>测试范围</th>
+					<th>已有记录</th>
+					<th>能确认的事实</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>公网入口</td>
+					<td>管理路径、内部配置路径、通知路径 GET 均返回 404，匿名 POST 返回 401</td>
+					<td>被测请求受到入口规则和认证限制</td>
+			</tr>
+			<tr>
+					<td>独立来源请求</td>
+					<td>带凭据 POST 返回 200，一次 HTTP 往返为 2.884 秒</td>
+					<td>该次 API 请求成功，无法推算终端展示延迟</td>
+			</tr>
+			<tr>
+					<td>云端飞书插件离线测试</td>
+					<td>模拟 HTTP 200 且 <code>code</code> 为 0、HTTP 200 且 <code>code</code> 为 9499、HTTP 403</td>
+					<td>插件仅将第一种结果判为成功，未向真实群发送消息</td>
+			</tr>
+			<tr>
+					<td>已部署的接收渠道</td>
+					<td>Apprise 测试消息在移动端和桌面端均可见</td>
+					<td>当次测试从 API 到客户端可用</td>
+			</tr>
+			<tr>
+					<td>事件钩子与轮询器</td>
+					<td>早期自动通知收到，轮询服务检查时为 <code>active/running</code></td>
+					<td>仍需分别核对新版位置通知与每次任务执行</td>
+			</tr>
+			<tr>
+					<td>Webhook 字段映射</td>
+					<td>Orca、Caddy 2.10.2 和 Apprise API 2.4.0 联调时，手动和自动消息均返回 200</td>
+					<td>接收端为模拟服务，插件生产收件仍待确认</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>复核 v1.0.1 时，标准客户端 3 项、回复 Hook 8 项、定时通知器 7 项离线测试均通过。需要注意目录结构的差异。定时通知器按部署后的 Hook 目录路径导入发送模块，而仓库把 Hook 与定时通知器放在同级目录，直接在仓库中运行定时测试会遇到 <code>FileNotFoundError</code>。本次在临时目录中按部署结构放置两个模块后复测，使用了模拟发送端和临时数据库。</p>
+<h3 id="按故障位置排查">按故障位置排查
+</h3><p>排查备份告警缺失时，可以先缩小范围，再决定是否重发。</p>
+<ol>
+<li><strong>仅一个来源失败</strong>，先核对任务是否触发、退出码是否被保留、来源账号是否启用，以及程序是否使用了对应的路径和凭据。</li>
+<li><strong>本机测试通过，公网请求失败</strong>，检查入口和代理。401 优先核对凭据，404 核对方法、路径、查询串和请求类型，413 检查序列化后的字节数，429 检查共享出口的请求量。</li>
+<li><strong>同一终端的多种来源都失败</strong>，先核对配置中的标签匹配和实际目标地址，再检查渠道权限、限额以及目标服务返回的结果。</li>
+<li><strong>目标服务已有消息，客户端没有提醒</strong>，检查收件账号、订阅设置和免打扰策略。此时重发通常会产生重复消息。</li>
+</ol>
+<h2 id="维护时各端需要变更的内容">维护时各端需要变更的内容
+</h2><div class="table-wrapper"><table>
+	<thead>
+			<tr>
+					<th>变更</th>
+					<th>消息发送端</th>
+					<th>云服务器端</th>
+					<th>消息接收端</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>新增备份程序</td>
+					<td>配置来源账号与事件筛选</td>
+					<td>创建来源配置，验证投递路径</td>
+					<td>复用现有目标时核对收件范围</td>
+			</tr>
+			<tr>
+					<td>更换同类群机器人</td>
+					<td>接口与标签不变时沿用原配置</td>
+					<td>更新模板及已有来源中的目标，逐一测试</td>
+					<td>创建新机器人，验证后停用旧地址</td>
+			</tr>
+			<tr>
+					<td>对告警与汇总分流</td>
+					<td>按事件类型填写标签</td>
+					<td>配置对应目标，调整服务白名单和模板校验</td>
+					<td>分别配置并验收两个收件渠道</td>
+			</tr>
+			<tr>
+					<td>客户端收到了消息但没有提醒</td>
+					<td>无需重发</td>
+					<td>核对投递结果</td>
+					<td>检查账号、群免打扰和系统通知权限</td>
+			</tr>
+	</tbody>
+</table></div>
+<p>参考文档包括 <a class="link" href="https://github.com/caronc/apprise-api/tree/v2.4.0"  target="_blank" rel="noopener"
+    >Apprise API 2.4.0</a>、<a class="link" href="https://appriseit.com/getting-started/configuration/"  target="_blank" rel="noopener"
+    >Apprise 配置说明</a>、<a class="link" href="https://appriseit.com/services/feishu/"  target="_blank" rel="noopener"
+    >Apprise 飞书插件</a>和<a class="link" href="https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot?lang=zh-CN"  target="_blank" rel="noopener"
+    >飞书自定义机器人使用指南</a>。</p>
+
+</section>
+
+    <footer class="article-meta article-footer">
+    
+    <section class="article-tags">
+        
+            <a href="/tags/apprise/">Apprise</a>
+        
+            <a href="/tags/%E9%80%9A%E7%9F%A5%E6%9C%8D%E5%8A%A1/">通知服务</a>
+        
+            <a href="/tags/%E6%B6%88%E6%81%AF%E8%B7%AF%E7%94%B1/">消息路由</a>
+        
+            <a href="/tags/%E8%BF%90%E7%BB%B4/">运维</a>
+        
+    </section>
+
+
+    
+    <section class="article-copyright inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-copyright" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <path d="M14.5 9a3.5 4 0 1 0 0 6" />
+</svg>
+
+
+
+        <span>Licensed under CC BY-NC-SA 4.0</span>
+    </section>
+    <section class="article-lastmod inline-meta">
+        <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-tabler icon-tabler-clock" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <path stroke="none" d="M0 0h24v24H0z"/>
+  <circle cx="12" cy="12" r="9" />
+  <polyline points="12 7 12 12 15 15" />
+</svg>
+
+
+
+        <span>
+            最后更新于 12月 22, 2026 03:38 &#43;0800
+        </span>
+    </section></footer>
+
+
+    
+</article>
+
+    
+
+    
+
+<aside>
+    <h2 class="section-title">相关文章</h2>
+    <div class="subsection-list">
+        <div class="article-list--tile">
+            
+                
+<article class="has-image">
+    <a href="/p/docker-cpa-newapi-networking/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post 使用 Docker 部署 CLIProxyAPI 与 New API 并配置互联" loading="lazy" src="/p/docker-cpa-newapi-networking/cover.svg">
+
+        </div>
+        
+
+        <div class="article-details">
+            <h2 class="article-title">使用 Docker 部署 CLIProxyAPI 与 New API 并配置互联</h2>
+        </div>
+    </a>
+</article>
+            
+                
+<article class="has-image">
+    <a href="/p/wsl--opencode--obsidian-cli-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/">
+        
+        <div class="article-image">
+            <img alt="Featured image of post WSL + OpenCode + Obsidian CLI 配置指南" loading="lazy" src="/p/wsl--opencode--obsidian-cli-%E9%85%8D%E7%BD%AE%E6%8C%87%E5%8D%97/cover.svg">
+
+        </div>
+        
+
+        <div class="article-details">
+            <h2 class="article-title">WSL &#43; OpenCode &#43; Obsidian CLI 配置指南</h2>
+        </div>
+    </a>
+</article>
+            
+        </div>
+    </div>
+</aside>
+
+     
+    
+        
+
+        <template id="giscus-client">
+    <script src="https://giscus.app/client.js"
+            data-repo="Lazarus-glhf/Lazarus-glhf.github.io" data-repo-id="R_kgDOM4flvQ"
+            data-category="Announcements" data-category-id="DIC_kwDOM4flvc4DME1T"
+            data-mapping="pathname" data-strict="0"
+            data-reactions-enabled="1" data-emit-metadata="0"
+            data-input-position="bottom" data-lang="zh-CN"
+            data-loading="lazy" crossorigin="anonymous" async></script>
+</template>
+<script>
+    (() => {
+        const template = document.getElementById('giscus-client');
+        const client = document.importNode(template.content, true).querySelector('script');
+        const currentTheme = () => document.documentElement.dataset.scheme === 'dark'
+            ? "https://lazarus-glhf.github.io/css/giscus/dark.f6eefd0844c792e7ce270fa88fe310864a5c9da8bc959e95d017a1f4c67b19cf.css"
+            : "https://lazarus-glhf.github.io/css/giscus/light.d3a6dbd093fd3d7029abe6f29af7e2ef9dbbaae23c79a4fb5d2c783ed632a563.css";
+        
+        client.dataset.theme = currentTheme();
+        
+        template.replaceWith(client);
+
+        
+        const frameWindow = () => document.querySelector('iframe.giscus-frame')?.contentWindow;
+        const syncTheme = () => {
+            frameWindow()?.postMessage({ giscus: { setConfig: { theme: currentTheme() } } }, 'https://giscus.app');
+        };
+        window.addEventListener('onColorSchemeChange', syncTheme);
+        window.addEventListener('message', function onReady(event) {
+            if (event.origin === 'https://giscus.app' && event.data?.giscus?.resizeHeight &&
+                event.source === frameWindow()) {
+                syncTheme();
+                window.removeEventListener('message', onReady);
+            }
+        });
+    })();
+</script>
+
+    
+
+    <footer class="site-footer">
+    <section class="running-time">
+        本博客已稳定运行 <span id="runningdays" class="running-days"></span>
+    </section>
+    <section class="copyright">
+        &copy;
+        
+            2024 -
+        
+        2026 Lazarus
+    </section>
+
+    <section class="powerby">
+        使用 <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> 构建 <br />
+        主题 <b><a href="https://github.com/CaiJimmy/hugo-theme-stack" target="_blank" rel="noopener" data-version="4.0.3">Stack</a></b> 由 <a href="https://jimmycai.com" target="_blank" rel="noopener">Jimmy</a> 设计
+    </section>
+</footer>
+
+    
+
+
+
+<script type="module">
+    import gallery from '\/ts\/gallery.js';
+
+    const articleContent = document.querySelector('.article-content');
+    const shouldLoad = articleContent && (articleContent.querySelectorAll('figure').length > 0 || articleContent.querySelectorAll('img.gallery-image').length > 0);
+    
+    if (shouldLoad) {
+        gallery(articleContent);
+
+        const PhotoSwipeLightbox = (await import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe-lightbox.esm.min.js")).default;
+        const styleHref = "https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.css";
+
+        const styleTag = document.createElement('link');
+        styleTag.rel = 'stylesheet';
+        styleTag.href = styleHref;
+        document.head.appendChild(styleTag);
+
+        const lightbox = new PhotoSwipeLightbox({
+            gallerySelector: '.article-content',
+            childSelector: 'figure a.image-link',
+            pswpModule: () => import("https:\/\/cdn.jsdelivr.net\/npm\/photoswipe@5.4.4\/dist\/photoswipe.esm.min.js")
+        });
+        lightbox.init();
+    }
+</script>
+
+    <div class="mermaid-modal" id="mermaid-modal">
+    <div class="mermaid-modal-header">
+        <div class="mermaid-modal-controls">
+            <button data-zoom="-1">− Zoom Out</button>
+            <button data-zoom="0">Reset (100%)</button>
+            <button data-zoom="1">+ Zoom In</button>
+            <button data-zoom="fit">Fit to Screen</button>
+        </div>
+        <button class="mermaid-modal-close" id="mermaid-modal-close">✕ Close (Esc)</button>
+    </div>
+    <div class="mermaid-modal-body" id="mermaid-modal-body">
+        <div class="mermaid-modal-content" id="mermaid-modal-content"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script><script type="module">
+import { initMermaidPage } from '\/ts\/mermaid.js';
+initMermaidPage({"darkTheme":"dark","darkThemeVariables":{},"htmlLabels":true,"lightTheme":"default","lightThemeVariables":{},"look":"classic","securityLevel":"strict","transparentBackground":false});
+</script>
+
+            </main>
+        </div>
+        
+<script type="text/javascript" src="/ts/main.f856840516f7c2ad1769a8f5937e3d08d6cb386e2cd2dd025ae696e0ff207958.js" defer></script><script type="text/javascript" src="/ts/custom.2b003a7daff421dd2278838990bd10df5ab6aeb50a57702ffe0020c3d19ade89.js" defer></script>
+
+
+<script>
+    (() => {
+        const startedAt = new Date('2024-12-19T00:00:00');
+        const target = document.getElementById('runningdays');
+        if (target) {
+            const elapsed = Date.now() - startedAt.getTime();
+            const days = Math.floor(elapsed / 86400000);
+            const hours = Math.floor((elapsed % 86400000) / 3600000);
+            const minutes = Math.floor((elapsed % 3600000) / 60000);
+            target.textContent = `${days}天${hours}小时${minutes}分钟`;
+        }
+
+        const windowRef = window;
+        if (windowRef.ChannelIO) return;
+
+        const channel = (...args) => channel.c(args);
+        channel.q = [];
+        channel.c = (args) => channel.q.push(args);
+        windowRef.ChannelIO = channel;
+
+        const loadChannel = () => {
+            if (windowRef.ChannelIOInitialized) return;
+            windowRef.ChannelIOInitialized = true;
+            const script = document.createElement('script');
+            script.async = true;
+            script.src = 'https://cdn.channel.io/plugin/ch-plugin-web.js';
+            document.head.append(script);
+        };
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', loadChannel, { once: true });
+        } else {
+            loadChannel();
+        }
+
+        channel('boot', { pluginKey: '6916cfa7-b953-4dbd-a21f-ff71e9e1b515' });
+    })();
+</script>
+
+    </body>
+</html>
