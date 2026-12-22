@@ -1,5 +1,13 @@
 [
   {
+    "repo": "NationalSecurityAgency/ghidra",
+    "date": "2026-12-22T14:07:03Z",
+    "kind": "收藏",
+    "subject": "ghidra",
+    "text": "Ghidra is a software reverse engineering (SRE) framework",
+    "url": "https://github.com/NationalSecurityAgency/ghidra"
+  },
+  {
     "repo": "caronc/apprise-api",
     "date": "2026-12-21T05:45:01Z",
     "kind": "收藏",
@@ -14,13 +22,5 @@
     "subject": "apprise",
     "text": "Apprise - Push Notifications that work with just about every platform!",
     "url": "https://github.com/caronc/apprise"
-  },
-  {
-    "repo": "Finb/Bark",
-    "date": "2026-12-21T02:55:03Z",
-    "kind": "收藏",
-    "subject": "Bark",
-    "text": "Bark is an iOS App which allows you to push custom notifications to your iPhone",
-    "url": "https://github.com/Finb/Bark"
   }
 ]
