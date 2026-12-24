@@ -1,11 +1,11 @@
 [
   {
     "repo": "Lazarus-glhf/orca-notify-bridge",
-    "date": "2026-12-23T02:28:01Z",
+    "date": "2026-12-23T08:21:07Z",
     "kind": "推送",
     "subject": "orca-notify-bridge",
-    "text": "feat: add segmented navigation to the Notify Bridge sidebar in v0.6.0",
-    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/commit/48a7985a33b5b1f1a443b1ddd6ff7227a24f954a"
+    "text": "feat: verify Chat and Bot replies and show pending prompts in v0.7.0",
+    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/commit/c531d690cc7c6e8244f78ba730363847ca7fc660"
   },
   {
     "repo": "NationalSecurityAgency/ghidra",
