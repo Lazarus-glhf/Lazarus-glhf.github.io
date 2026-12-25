@@ -1,19 +1,19 @@
 [
   {
+    "repo": "Lazarus-glhf/orca-notify-bridge",
+    "date": "2026-12-25T03:46:24Z",
+    "kind": "推送",
+    "subject": "orca-notify-bridge",
+    "text": "feat: control Notify Bridge from Orca quick commands in v0.9.0",
+    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/commit/2c27944aa0327e09d0bb7947f2e477b2b45579d5"
+  },
+  {
     "repo": "shanraisshan/claude-code-best-practice",
     "date": "2026-12-25T01:42:46Z",
     "kind": "收藏",
     "subject": "claude-code-best-practice",
     "text": "from vibe coding to agentic engineering - practice makes claude perfect",
     "url": "https://github.com/shanraisshan/claude-code-best-practice"
-  },
-  {
-    "repo": "Lazarus-glhf/orca-notify-bridge",
-    "date": "2026-12-23T08:21:07Z",
-    "kind": "推送",
-    "subject": "orca-notify-bridge",
-    "text": "feat: verify Chat and Bot replies and show pending prompts in v0.7.0",
-    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/commit/c531d690cc7c6e8244f78ba730363847ca7fc660"
   },
   {
     "repo": "NationalSecurityAgency/ghidra",
