@@ -1,11 +1,11 @@
 [
   {
     "repo": "Lazarus-glhf/orca-notify-bridge",
-    "date": "2026-12-25T03:46:24Z",
-    "kind": "推送",
+    "date": "2026-12-26T10:30:09Z",
+    "kind": "发布",
     "subject": "orca-notify-bridge",
-    "text": "feat: control Notify Bridge from Orca quick commands in v0.9.0",
-    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/commit/2c27944aa0327e09d0bb7947f2e477b2b45579d5"
+    "text": "Orca Notify Bridge 0.14.0 Preview 1",
+    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/releases/tag/v0.14.0-preview.1"
   },
   {
     "repo": "shanraisshan/claude-code-best-practice",
