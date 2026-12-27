@@ -1,11 +1,11 @@
 [
   {
     "repo": "Lazarus-glhf/orca-notify-bridge",
-    "date": "2026-12-26T10:30:09Z",
-    "kind": "发布",
+    "date": "2026-12-26T11:00:04Z",
+    "kind": "推送",
     "subject": "orca-notify-bridge",
-    "text": "Orca Notify Bridge 0.14.0 Preview 1",
-    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/releases/tag/v0.14.0-preview.1"
+    "text": "docs: add offline-generated plugin gallery and verify declared images during packaging",
+    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/commit/fe8f65af5daf3a53d2db25e6bfe55185611e4c7a"
   },
   {
     "repo": "shanraisshan/claude-code-best-practice",
