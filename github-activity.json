@@ -1,11 +1,11 @@
 [
   {
     "repo": "Lazarus-glhf/orca-notify-bridge",
-    "date": "2026-12-27T11:59:27Z",
-    "kind": "发布",
+    "date": "2026-12-27T11:59:48Z",
+    "kind": "推送",
     "subject": "orca-notify-bridge",
-    "text": "Orca Notify Bridge 0.14.0 Preview 3",
-    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/releases/tag/v0.14.0-preview.3"
+    "text": "merge: retain the sanitized preview tree and join the public maintenance history",
+    "url": "https://github.com/Lazarus-glhf/orca-notify-bridge/commit/d9d4dfeb6fcc25b74d068218afc5cfcfcf14b45c"
   },
   {
     "repo": "shanraisshan/claude-code-best-practice",
